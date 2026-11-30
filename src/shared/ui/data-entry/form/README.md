@@ -730,7 +730,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const schema = z.looseObject({
-    email: z.string().min(1, '请输入邮箱').email('邮箱格式不正确'),
+    email: z.string().min(1, '请输入邮箱').pipe(z.email('邮箱格式不正确')),
 });
 
 <Form resolver={zodResolver(schema)}>
@@ -748,6 +748,9 @@ const schema = z.looseObject({
 1. **用 `z.looseObject` 而不是 `z.object`。** zod 默认会剥掉 schema 之外的键，而 `onFinish`
    收到的就是 resolver 返回的 `values`——用 `z.object` 会让非 schema 字段在 `onFinish` 里消失。
 2. **`onFinish` 收到的是 resolver 返回的 values**，与 RHF 原生行为一致。
+
+> 邮箱格式用 `min(1).pipe(z.email())` 而非 `z.string().email()`：后者在 zod 4 已废弃；
+> 直接写 `z.email()` 会把空串判成「格式错误」，先用 `min(1)` 才能让必填文案优先命中。
 
 > 为什么能共存：RHF 只要 `options.resolver` 存在，字段级 `validate` 就完全不执行。
 > 因此 Form 内部**合成一个 resolver**——先跑用户的 resolver，再按 `rules` 注册表补跑字段级规则，

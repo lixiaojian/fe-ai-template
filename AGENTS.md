@@ -148,3 +148,7 @@ rm -f .playwright-cli/*.png .playwright-cli/*.yml .playwright-cli/*.log
 - `pnpm install` 可能提示某些依赖的 build scripts 被忽略（pnpm 默认阻止依赖执行安装脚本），
   一般不影响构建。Vite 8 已改用 rolldown，**esbuild 不再是依赖**，旧文档里的
   `pnpm rebuild esbuild` 已无意义；若确实有包需要执行安装脚本，用 `pnpm approve-builds`。
+- **Tailwind 走 `@tailwindcss/vite` 插件，不要重新引入 PostCSS 管线。** 仓库已无
+  `postcss.config.js`，也没有 `autoprefixer` / `postcss` 依赖——Tailwind v4 内置了导入处理
+  与厂商前缀，这两者属冗余，官方升级指南明确要求移除。若某工具提示需要 PostCSS 配置，
+  先确认它是否真的不支持 Vite 插件形态，不要直接 `pnpm add autoprefixer`。
