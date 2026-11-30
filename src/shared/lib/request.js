@@ -39,10 +39,14 @@ export function redirectToLogin() {
 /**
  * 从 document.cookie 中读取指定名称的 cookie。
  * cookie 名来自环境变量，可能含正则元字符（如 `a.b`），故先转义再构造正则。
+ * 非浏览器环境（node:test 直接导入本模块）返回 null，避免读取 document 抛错。
  * @param {string} name - cookie 名称。
  * @returns {string|null}
  */
 function getCookie(name) {
+    if (typeof document === 'undefined') {
+        return null;
+    }
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const match = document.cookie.match(new RegExp('(^| )' + escaped + '=([^;]*)(;|$)'));
     return match ? decodeURIComponent(match[2]) : null;
@@ -51,9 +55,6 @@ function getCookie(name) {
 /** CSRF cookie 名；未配置时对应请求头不注入。 */
 const CSRF_COOKIE = env.VITE_CSRF_COOKIE || '';
 const UCSRF_COOKIE = env.VITE_UCSRF_COOKIE || '';
-
-const CSRF = typeof document !== 'undefined' && CSRF_COOKIE ? getCookie(CSRF_COOKIE) : null;
-const UCSRF = typeof document !== 'undefined' && UCSRF_COOKIE ? getCookie(UCSRF_COOKIE) : null;
 
 const request = axios.create({
     baseURL: urls.api,
@@ -70,11 +71,21 @@ request.interceptors.request.use(
         if (!config.headers) {
             config.headers = {};
         }
-        if (CSRF) {
-            config.headers['CSRF-Token'] = CSRF;
+        // 每次请求都重读 cookie：模块加载时读一次会在两种场景失效——
+        // 登录后服务端才下发 CSRF cookie（页面未刷新，模块早已求值），
+        // 以及 session 续期导致 cookie 轮换后仍在用旧 token。
+        // 读 document.cookie 是同步的字符串操作，开销可忽略。
+        if (CSRF_COOKIE) {
+            const token = getCookie(CSRF_COOKIE);
+            if (token) {
+                config.headers['CSRF-Token'] = token;
+            }
         }
-        if (UCSRF) {
-            config.headers['U-CSRF-Token'] = UCSRF;
+        if (UCSRF_COOKIE) {
+            const token = getCookie(UCSRF_COOKIE);
+            if (token) {
+                config.headers['U-CSRF-Token'] = token;
+            }
         }
         return config;
     },
