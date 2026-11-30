@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router';
 import { Toaster } from '@shared/ui';
 import App1 from './app1/pages/index.jsx';
 import App2 from './app2/pages/index.jsx';

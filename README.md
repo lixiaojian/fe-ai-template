@@ -4,7 +4,7 @@
 
 ## 技术栈
 
-- React 19 + react-router-dom v7
+- React 19 + react-router v8
 - Zustand 5（状态管理）
 - Tailwind CSS v4（统一样式体系）
 - [shadcn/ui](https://ui.shadcn.com/)（共享组件放 `/src/shared/ui`）
@@ -15,8 +15,8 @@
 
 ## 快速开始
 
-要求 Node `^22.13.0 || >=24`（见 `package.json` 的 `engines`）——这是 ESLint 10 的下限，
-且排除了已 EOL 的 Node 20 / 23。
+要求 Node `^22.22.0 || >=24`（见 `package.json` 的 `engines`）——这是 react-router v8 的下限，
+同时满足 ESLint 10 的要求，且排除了已 EOL 的 Node 20 / 23。
 
 ```bash
 pnpm install
@@ -62,7 +62,6 @@ pnpm dev
 │       └── lib/         # 工具函数（request、urls、poll 等）
 ├── .agents/skills/      # AI skill 实体（见下方「AI Agent 配置」）
 ├── vite.config.js       # Vite 单入口配置
-├── postcss.config.js    # PostCSS 配置（Tailwind v4）
 └── components.json      # shadcn/ui 配置
 ```
 
@@ -73,7 +72,11 @@ Vite 以 `src/index.html` 为唯一入口，生产构建输出到 `build/`：
 - `build/index.html`
 - `build/assets/*`（第三方依赖统一打入 `vendor` chunk，业务代码打入入口 chunk）
 
-开发服务器通过自定义 `spaEntryPlugin` 将任意路径请求重写为 `src/index.html`，避免刷新 404。
+Tailwind 走 Vite 插件（`@tailwindcss/vite`），不再需要 PostCSS 配置：
+v4 已内置导入处理与厂商前缀，`autoprefixer` / `postcss-import` 均不需要。
+
+开发服务器的 SPA fallback 由 Vite 内置的 `appType: 'spa'` 提供：刷新 `/app1/users`
+这类子路由时会回退到入口 HTML，无需自定义中间件。
 
 ## 共享代码
 

@@ -5,7 +5,7 @@
  * @returns {JSX.Element}
  */
 
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { NavLink, Navigate, Route, Routes } from 'react-router';
 import UserList from './user-list.jsx';
 import FormDemo from './form-demo.jsx';
 

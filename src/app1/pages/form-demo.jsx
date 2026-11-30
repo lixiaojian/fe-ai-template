@@ -30,9 +30,12 @@ import {
  * 表单级 Zod schema，演示与字段级 rules 共存。
  * 用 looseObject 而非 object：zod 默认会剥掉 schema 之外的键，而 RHF 的提交载荷
  * 就是 resolver 返回的 values，用 object 会让非 schema 字段在 onFinish 里消失。
+ *
+ * 邮箱用 pipe 串联：zod 4 起 `z.string().email()` 已废弃，格式校验改用顶层 `z.email()`；
+ * 但顶层构造器会把空串直接判为邮箱格式错误，先 `min(1)` 才能让「请输入邮箱」优先命中。
  */
 const profileSchema = z.looseObject({
-    email: z.string().min(1, '请输入邮箱').email('邮箱格式不正确'),
+    email: z.string().min(1, '请输入邮箱').pipe(z.email('邮箱格式不正确')),
 });
 
 /** 各 rules 类型的演示规则。 */

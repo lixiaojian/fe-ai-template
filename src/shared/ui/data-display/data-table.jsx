@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
 
 /**
@@ -95,7 +95,7 @@ export function DataTable(props) {
      */
     const renderLoadingContent = () => (
         <div className="flex flex-col items-center gap-2">
-            <Loader2 size={18} className="animate-spin" />
+            <LoaderCircle size={18} className="animate-spin" />
             {loadingText ? <span>{loadingText}</span> : null}
         </div>
     );

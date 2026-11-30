@@ -34,7 +34,7 @@ function useCarousel() {
  * @param {Object} props - 组件属性。
  * @param {('horizontal'|'vertical')} [props.orientation='horizontal'] - 排列方向。
  * @param {Object} [props.opts] - embla 初始化参数，如 { loop: true, align: 'start' }。
- * @param {Array} [props.plugins] - embla 插件数组，如 [Autoplay()]。
+ * @param {Array} [props.plugins] - embla 插件数组（如自实现的自动播放插件）。
  * @param {Function} [props.setApi] - 接收 embla api 实例的回调，用于外部控制与监听。
  * @param {string} [props.className] - 额外的样式类名。
  * @param {React.ReactNode} props.children - 轮播内容（CarouselContent 等）。

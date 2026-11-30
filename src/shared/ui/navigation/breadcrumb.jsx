@@ -5,7 +5,7 @@
  * BreadcrumbSeparator、BreadcrumbEllipsis。支持暗色平面直角主题下的路径导航。
  */
 
-import { ChevronRight, MoreHorizontal } from 'lucide-react';
+import { ChevronRight, Ellipsis } from 'lucide-react';
 import { cn } from 'cn';
 
 /**
@@ -150,7 +150,7 @@ function BreadcrumbEllipsis(props) {
             data-slot="breadcrumb-ellipsis"
             className={cn('flex h-6 w-6 items-center justify-center text-(--text-3)', className)}
         >
-            <MoreHorizontal size={14} aria-hidden="true" />
+            <Ellipsis size={14} aria-hidden="true" />
             {label ? <span className="sr-only">{label}</span> : null}
         </span>
     );

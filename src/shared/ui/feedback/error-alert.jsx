@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { AlertCircle } from 'lucide-react';
+import { CircleExclamationPoint } from 'lucide-react';
 import { cn } from 'cn';
 
 /**
@@ -25,7 +25,7 @@ const ErrorAlert = React.forwardRef(({ className, children, ...props }, ref) => 
         role="alert"
         {...props}
     >
-        <AlertCircle size={14} className="mt-0.5 shrink-0" />
+        <CircleExclamationPoint size={14} className="mt-0.5 shrink-0" />
         <span>{children}</span>
     </div>
 ));
