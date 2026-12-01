@@ -5,7 +5,9 @@ build
 *.local
 .DS_Store
 .eslintcache
-.claude
+# .claude 下只有 skills 软链入库（指向 .agents/skills 的实体），其余均为本机配置
+.claude/*
+!.claude/skills
 .codegraph
 .playwright-cli/
 .superpowers/

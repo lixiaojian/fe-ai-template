@@ -120,15 +120,19 @@ pnpm format   # 上游产物用双引号 / 2 空格 / 无分号，与本仓库 P
 
 `.agents/skills/` 是 [Agent Skills](https://agentskills.io) 生态的跨客户端约定——规范本身只定义 skill 目录**内部**的结构（`SKILL.md` + 可选 `scripts/`、`assets/`），并不规定放在哪。Codex、OpenCode 把它当原生查找路径直接扫；**Claude Code 不扫 `.agents/`，只认 `.claude/skills/`**，所以需要软链把实体接进来（官方支持这种写法，多个位置指向同一目标时只加载一次）。
 
-`.claude/` 属本机配置、不入库，因此 clone 后软链需要自己建。仓库根的 `AGENTS.md` 三个工具都原生读取。
+`.claude/skills/` 下的软链**随仓库入库**（`.gitignore` 里用 `.claude/*` + `!.claude/skills` 精确放行），clone 后开箱可用，无需手动重建。`.claude/` 的其余内容（`settings.local.json`、`history` 等）仍属本机配置，不入库。仓库根的 `AGENTS.md` 三个工具都原生读取。
 
-**新增 skill 时**：实体一律放 `.agents/skills/<name>/SKILL.md`，再在 `.claude/skills/` 下建软链。不要把实体直接放进 `.claude/skills/`，那样只有 Claude Code 能用。
+**新增 skill 时**：实体一律放 `.agents/skills/<name>/SKILL.md`，再在 `.claude/skills/` 下建相对路径软链，并把软链一并提交：
 
-### 首次 clone 后
+```bash
+mkdir -p .agents/skills/<name>
+ln -s ../../.agents/skills/<name> .claude/skills/<name>
+git add .agents/skills/<name> .claude/skills/<name>
+```
 
-`.claude/` 不入库，软链不在仓库里，需要手动建立。把下面这段交给当前使用的 agent 执行即可：
+不要把实体直接放进 `.claude/skills/`，那样只有 Claude Code 能用。
 
-> 本仓库的 AI skill 实体存放在 `.agents/skills/`，但 Claude Code 只扫描 `.claude/skills/`。请你在 `.claude/skills/` 下为每个 skill 建立相对路径的符号链接（目标写 `../../.agents/skills/<skill-name>`），使其对 Claude Code 可见；完成后验证每个链接能正确解析，且能读到其中的 `SKILL.md`。
+> Windows 上 git 需开启 `core.symlinks`（安装时默认问过一次），否则软链会以普通文本文件检出。
 
 ## 注意事项
 
