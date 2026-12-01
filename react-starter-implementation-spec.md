@@ -1,10 +1,10 @@
 # React 通用前端模板实施规范
 
-> 本文档用于交给本地 Claude Code
-> 实施项目。请先阅读完整规范，再检查当前工作目录；如果目录已有项目内容，先识别并保留有效配置，不要直接覆盖。
+> 本文档描述模板**当前应达到的状态**，是实施与验收的唯一依据。
+> 交给 AI 实施前，先阅读完整规范再检查工作目录；目录已有内容时先识别并保留有效配置，不要直接覆盖。
 >
-> **项目目标：** 构建一个可复用、适合 AI 辅助开发的通用 React SPA
-> 模板，兼容 Claude Code 与 OpenCode。
+> **项目目标：** 一个可复用、适合 AI 辅助开发的通用 React SPA 模板，
+> 兼容 Claude Code 与 OpenCode。
 
 ---
 
@@ -26,7 +26,8 @@
 - React + Vite，采用 SPA 架构。
 - 使用 **JavaScript / JSX**，不使用 TypeScript。
 - 使用 **Tailwind CSS v4**。
-- 使用 **shadcn/ui**，优先采用 Radix UI 基础组件。
+- 使用 **shadcn/ui**，基础组件体系为 **Base UI**（`@base-ui/react`，shadcn `base-nova` 风格）。
+  不使用 Radix UI。
 - 使用 ES Modules。
 - 不引入 Next.js、Remix 等全栈框架。
 - 不引入其他 CSS 框架替代 Tailwind CSS。
@@ -34,6 +35,9 @@
 - 使用依赖的稳定版本，并确保依赖版本彼此兼容。
 - shadcn/ui 生成组件必须使用 `.jsx`，配置 `components.json` 中
   `tsx: false`。
+- **不要引入 `eslint-plugin-react`**：该项目已停止维护，peer 范围不含 ESLint 10，
+  启用即抛 `TypeError: contextOrFilename.getFilename is not a function`。
+  React 相关检查由 `eslint-plugin-react-hooks` 与 `eslint-plugin-react-refresh` 承担。
 
 如果当前目录已有代码、配置或用户自定义内容，先检查再修改；不得为了符合模板而无差别删除现有文件。
 
@@ -41,35 +45,34 @@
 
 ## 2. 技术栈
 
-分类 技术 用途
-
----
-
-UI 框架 React 页面与组件
-构建工具 Vite 开发服务器与生产构建
-语言 JavaScript / JSX 应用开发
-CSS Tailwind CSS v4 样式系统
-UI 组件 shadcn/ui + Radix UI 可定制基础组件
-图标 lucide-react 图标
-路由 React Router SPA 路由
-服务端状态 TanStack Query 请求缓存与异步状态
-客户端全局状态 Zustand 跨组件客户端状态
-HTTP Axios HTTP 请求封装
-表单 React Hook Form 表单状态管理
-数据校验 Zod 运行时数据校验
-表格 TanStack Table 数据表格能力
-图表 Recharts 数据可视化
-日期 date-fns 日期处理
-单元/组件测试 Vitest + Testing Library 测试
-E2E 测试 Playwright 浏览器端测试
-代码规范 ESLint + Prettier 代码质量与格式
+| 分类           | 技术                            | 用途                                       |
+| -------------- | ------------------------------- | ------------------------------------------ |
+| UI 框架        | React 19                        | 页面与组件                                 |
+| 构建工具       | Vite 8（rolldown）              | 开发服务器与生产构建                       |
+| 语言           | JavaScript / JSX                | 应用开发，不使用 TypeScript                |
+| CSS            | Tailwind CSS v4                 | 样式系统，走 `@tailwindcss/vite` 插件      |
+| UI 组件        | shadcn/ui + Base UI             | 可定制基础组件（base-nova 风格）           |
+| 图标           | lucide-react                    | 图标                                       |
+| 路由           | React Router v8                 | SPA 路由                                   |
+| 服务端状态     | TanStack Query v5               | 请求缓存与异步状态                         |
+| 客户端全局状态 | Zustand v5                      | 跨组件客户端状态                           |
+| HTTP           | Axios                           | 统一请求封装                               |
+| 表单           | React Hook Form                 | 表单状态管理                               |
+| 数据校验       | Zod v4                          | 运行时数据校验                             |
+| 表格           | TanStack Table v9               | 数据表格能力                               |
+| 图表           | Recharts                        | 数据可视化                                 |
+| 日期           | date-fns                        | 日期处理                                   |
+| 字体           | Inter Variable / JetBrains Mono | 拉丁与数字，等宽数字与代码                 |
+| 单元/组件测试  | Vitest + Testing Library        | 测试                                       |
+| E2E 测试       | Playwright                      | 浏览器端测试                               |
+| 代码规范       | ESLint + Prettier               | 质量与格式，含 Tailwind 类名排序与禁用写法 |
 
 ### 2.1 状态管理边界
 
 - TanStack Query 管理服务端数据、缓存、请求状态和失效刷新。
-- Zustand
-  仅管理确实需要跨组件共享的客户端状态，例如主题、侧边栏状态或用户界面偏好。
+- Zustand 仅管理确实需要跨组件共享的客户端状态，例如侧边栏状态或界面偏好。
 - 组件内部状态优先使用 React `useState` / `useReducer`。
+- 主题状态用 `useSyncExternalStore` 订阅 localStorage 与 `matchMedia`，不额外包 Provider。
 - 不得把 TanStack Query 已管理的服务端数据重复复制到 Zustand。
 
 ### 2.2 依赖安装原则
@@ -90,93 +93,92 @@ E2E 测试 Playwright 浏览器端测试
 ```text
 react-starter/
 ├── .agents/
-│   └── skills/                    # Claude Code / OpenCode 共用 Skills
+│   └── skills/                    # Skills 实体（Claude Code / OpenCode 共用）
 ├── .claude/
-│   └── rules/                     # Claude Code 专属规则（按需）
-├── .opencode/
-│   └── agents/                    # OpenCode 专属 Agent（按需）
+│   └── skills/                    # 指向 .agents/skills 的软链（随仓库入库）
 ├── public/
 │   ├── images/
 │   └── favicon.svg
 ├── src/
+│   ├── index.html                 # 唯一入口 HTML（含首屏主题脚本）
+│   ├── main.jsx                   # 入口脚本：字体、全局样式、Providers、Router
 │   ├── app/
-│   │   ├── App.jsx
-│   │   ├── router.jsx
+│   │   ├── App.jsx                # 顶层路由
+│   │   ├── NotFoundPage.jsx       # 404
 │   │   └── providers/
-│   │       ├── QueryProvider.jsx
-│   │       └── ThemeProvider.jsx
-│   ├── assets/
-│   │   ├── images/
-│   │   └── icons/
+│   │       └── index.jsx          # AppProviders（TanStack Query）
 │   ├── components/
-│   │   ├── ui/                    # shadcn/ui 组件源码
-│   │   ├── common/                # 跨业务通用组件
-│   │   └── layout/                # 应用布局组件
+│   │   ├── ui/                    # shadcn 组件（按语义分类，index.js 统一导出）
+│   │   │   ├── general/           # button / badge / separator
+│   │   │   ├── layout/            # card / carousel / col / row / stack
+│   │   │   ├── navigation/        # breadcrumb / dropdown-menu / tabs
+│   │   │   ├── data-entry/        # input / textarea / label / select / checkbox / radio-group / switch / field / form
+│   │   │   ├── data-display/      # table / data-table / empty / progress / skeleton
+│   │   │   └── feedback/          # dialog / drawer / tooltip / sonner / error-alert
+│   │   ├── common/                # 跨业务组件（theme-toggle / confirm-dialog / search-form / loading-state / error-state / result-page）
+│   │   └── layout/                # page-container / page-header
 │   ├── features/
-│   │   └── example/
-│   │       ├── components/
-│   │       ├── hooks/
-│   │       ├── pages/
-│   │       ├── services/
-│   │       └── utils/
-│   ├── hooks/                     # 跨业务通用 Hooks
-│   ├── lib/                       # 第三方库封装和基础设施
-│   │   ├── axios.js
-│   │   ├── query-client.js
-│   │   └── utils.js
-│   ├── services/                  # 全局 API 服务
-│   ├── stores/                    # Zustand stores
+│   │   ├── app1/                  # 示例应用
+│   │   │   ├── components/        # 应用私有组件
+│   │   │   ├── hooks/             # 应用私有 hooks（Query 封装）
+│   │   │   ├── pages/             # 页面
+│   │   │   ├── services/          # 应用 API 函数
+│   │   │   └── constants.js
+│   │   └── app2/                  # 应用二占位
+│   ├── hooks/
+│   │   └── use-theme.js           # 三态主题
+│   ├── lib/
+│   │   ├── axios.js               # 请求实例与拦截器
+│   │   ├── query-client.js        # QueryClient 配置
+│   │   ├── env.js
+│   │   ├── urls.js
+│   │   ├── form-urlencoded.js
+│   │   ├── poll.js
+│   │   └── storeFactory.js
+│   ├── services/                  # 全局 API 服务（当前为空占位）
+│   ├── stores/                    # Zustand stores（当前为空占位）
 │   ├── styles/
-│   │   ├── globals.css
-│   │   └── themes.css
-│   ├── utils/                     # 通用纯函数
-│   └── main.jsx
+│   │   ├── globals.css            # Tailwind 入口、@theme、base 层
+│   │   ├── themes.css             # 明暗色板与语义 token
+│   │   └── utilities.css          # vendor 的 shadcn 工具类
+│   └── utils/
+│       └── helpers.js             # 通用纯函数
+├── scripts/
+│   └── vitest-setup.js            # Testing Library 断言与 jsdom 补丁
 ├── tests/
-│   ├── unit/
-│   ├── e2e/
-│   └── fixtures/
+│   └── e2e/                       # Playwright 用例
 ├── docs/
 │   ├── DESIGN.md
 │   ├── ARCHITECTURE.md
 │   └── COMPONENTS.md
 ├── AGENTS.md
-├── CLAUDE.md                     # 仅在确有必要时保留轻量入口
 ├── README.md
 ├── components.json
 ├── jsconfig.json
-├── vite.config.js
+├── vite.config.js                 # Vite + Vitest 配置
+├── playwright.config.js
 ├── eslint.config.js
-├── package.json
-└── index.html
+├── .prettierrc
+└── package.json
 ```
+
+> 单元/组件测试就近放在被测文件同级的 `__tests__/`，不集中到 `tests/unit`；
+> `tests/` 只放 E2E。Vitest 缓存通过 `cacheDir` 指回仓库根，避免在 `src/` 下生成 `node_modules`。
 
 ### 3.1 目录职责
 
----
-
-目录 职责 约束
-
----
-
-`components/ui` shadcn/ui 基础组件 保持组件可组合，不放业务逻辑
-
-`components/common` 跨业务通用组件 不依赖具体业务模块
-
-`components/layout` Header、Sidebar、页面容器等 不直接处理业务 API
-
-`features` 业务功能模块 模块内部尽量自包含
-
-`services` 全局 API 服务 不包含 UI 逻辑
-
-`stores` 全局客户端状态 不存储服务端缓存副本
-
-`hooks` 跨业务通用 Hooks 业务专属 Hook 放对应 feature
-
-`lib` Axios、Query 不作为随意堆放代码的目录
-Client、工具库封装
-
-`utils` 通用纯函数 避免与 `lib` 职责重复
-------------------------------------------------------------------------------------
+| 目录                | 职责                                     | 约束                                           |
+| ------------------- | ---------------------------------------- | ---------------------------------------------- |
+| `components/ui`     | shadcn（Base UI）基础组件，按语义分类    | 保持可组合，不放业务逻辑                       |
+| `components/common` | 跨业务通用组件                           | 可以依赖 hooks / store，但不得依赖具体 feature |
+| `components/layout` | 页面骨架（PageContainer / PageHeader）   | 不处理业务 API                                 |
+| `features/<name>`   | 业务功能模块                             | 自包含 components / hooks / pages / services   |
+| `services`          | 跨应用 API 服务                          | 应用内 API 放 `features/<name>/services`       |
+| `stores`            | 全局客户端状态                           | 不存储服务端缓存副本                           |
+| `hooks`             | 跨业务通用 Hooks                         | 业务专属 Hook 放对应 feature                   |
+| `lib`               | Axios、QueryClient、env、urls 等基础设施 | 不作为随意堆放代码的目录                       |
+| `utils`             | 通用纯函数                               | 避免与 `lib` 职责重复                          |
+| `styles`            | 全局样式与设计 token                     | 颜色只来自 `themes.css`                        |
 
 业务模块只有在复杂度真实增加时才拆分目录，不要为了形式而过度分层。
 
@@ -189,8 +191,8 @@ Client、工具库封装
 如果当前目录不是已有项目，使用 Vite 的 React JavaScript 模板初始化：
 
 ```bash
-npm create vite@latest . -- --template react
-npm install
+pnpm create vite . --template react
+pnpm install
 ```
 
 如果目录已有项目，先审查
@@ -201,29 +203,57 @@ npm install
 安装：
 
 ```bash
-npm install tailwindcss @tailwindcss/vite
+pnpm add tailwindcss @tailwindcss/vite
 ```
 
-在 `vite.config.js` 中配置 React、Tailwind Vite 插件和 `@` 别名：
+在 `vite.config.js` 中配置 React、Tailwind Vite 插件、入口与 `@` 别名。
+当前实现的关键项：
 
 ```javascript
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+    appType: 'spa',
     plugins: [react(), tailwindcss()],
-    resolve: {
-        alias: {
-            '@': path.resolve(__dirname, './src'),
+    // 入口在 src/，产物输出到仓库根 build/
+    root: path.resolve(import.meta.dirname, 'src'),
+    cacheDir: path.resolve(import.meta.dirname, 'node_modules/.vite'),
+    envDir: import.meta.dirname,
+    publicDir: path.resolve(import.meta.dirname, 'public'),
+    build: {
+        outDir: path.resolve(import.meta.dirname, 'build'),
+        emptyOutDir: true,
+        rolldownOptions: {
+            input: { index: path.resolve(import.meta.dirname, 'src/index.html') },
+            output: {
+                codeSplitting: {
+                    groups: [
+                        { name: 'charts', test: /node_modules[\\/](recharts|d3-)/, priority: 20 },
+                        { name: 'vendor', test: /node_modules/, priority: 10 },
+                    ],
+                },
+            },
         },
+    },
+    resolve: {
+        alias: { '@': path.resolve(import.meta.dirname, 'src') },
+    },
+    // Vitest 复用同一份配置，不另建 vitest.config.js
+    test: {
+        environment: 'jsdom',
+        globals: true,
+        setupFiles: ['../scripts/vitest-setup.js'],
+        include: ['**/*.test.{js,jsx}'],
+        css: false,
     },
 });
 ```
+
+注意 `root` 指向 `src/` 后，`cacheDir` / `envDir` / `publicDir` 都要显式指回仓库根，
+否则缓存、`.env` 与静态资源会落在 `src/` 下。
 
 全局 CSS 使用 Tailwind v4 入口：
 
@@ -258,7 +288,8 @@ export default defineConfig({
 npx shadcn@latest init
 ```
 
-选择 Radix UI 作为基础组件体系。确认 `components.json` 至少满足：
+选择 **Base UI** 作为基础组件体系（`style: "base-nova"`）。确认 `components.json`
+至少满足：
 
 ```json
 {
@@ -271,76 +302,70 @@ npx shadcn@latest init
 
 生成组件必须为 `.jsx`，并遵循项目的 `@` 路径别名。
 
-建议先安装常用组件，不要一次性引入整个组件集合：
+当前已生成的组件：
 
-```bash
-npx shadcn@latest add \
-  button input textarea label card badge dialog \
-  dropdown-menu select checkbox radio-group switch \
-  tabs tooltip popover calendar table skeleton sonner
+```text
+button badge separator card carousel col row stack breadcrumb dropdown-menu tabs
+input textarea label select checkbox radio-group switch field form
+table data-table empty progress skeleton dialog drawer tooltip sonner error-alert
 ```
 
-如果当前 shadcn CLI 的组件名称或安装参数发生变化，以 CLI
-帮助和官方文档为准，并在实施记录中说明调整。
+`components.json` 的 `aliases` 指向 `@/components/ui/general`，CLI 新增组件会先落到
+`general/`，随后按语义移动到对应分类并补 `index.js` 导出。`popover` / `calendar`
+按需再装，不预置。
 
-### 4.5 建议安装的依赖
+如果 shadcn CLI 的组件名称或安装参数发生变化，以 CLI 帮助和官方文档为准。
+
+### 4.5 依赖清单
+
+使用 pnpm 安装。当前直接依赖与用途：
 
 ```bash
-# 路由
-npm install react-router
+# 运行时
+pnpm add react react-dom react-router
+pnpm add @base-ui/react @tanstack/react-query @tanstack/react-table zustand
+pnpm add axios react-hook-form @hookform/resolvers zod
+pnpm add recharts date-fns lucide-react sonner
+pnpm add cn class-variance-authority embla-carousel-react tw-animate-css
+pnpm add @fontsource-variable/inter @fontsource-variable/jetbrains-mono
 
-# 请求和状态
-npm install axios @tanstack/react-query zustand
-
-# 表单和校验
-npm install react-hook-form zod @hookform/resolvers
-
-# 表格和图表
-npm install @tanstack/react-table recharts
-
-# 图标和日期
-npm install lucide-react date-fns
-
-# 代码规范
-npm install -D eslint prettier eslint-config-prettier
-npm install -D eslint-plugin-react eslint-plugin-react-hooks
-npm install -D eslint-plugin-react-refresh
-npm install -D prettier-plugin-tailwindcss
-
-# 测试
-npm install -D vitest jsdom
-npm install -D @testing-library/react
-npm install -D @testing-library/jest-dom
-npm install -D @testing-library/user-event
-npm install -D @playwright/test
+# 开发
+pnpm add -D vite @vitejs/plugin-react tailwindcss @tailwindcss/vite
+pnpm add -D eslint @eslint/js globals eslint-config-prettier
+pnpm add -D eslint-plugin-prettier eslint-plugin-react-hooks eslint-plugin-react-refresh
+pnpm add -D prettier prettier-plugin-tailwindcss
+pnpm add -D vitest jsdom @testing-library/react @testing-library/jest-dom
+pnpm add -D @testing-library/user-event @playwright/test
+pnpm add -D shadcn
 ```
 
-根据所选 shadcn 组件及项目实际情况补充其 peer
-dependencies。不要重复安装依赖。
+**不要安装 `eslint-plugin-react`**（与 ESLint 10 不兼容）。根据所选 shadcn
+组件补充其 peer dependencies，不要重复安装。
 
 ### 4.6 package.json scripts
 
-提供至少以下脚本：
+`package.json` 的脚本：
 
 ```json
 {
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
+        "devPrd": "vite --mode production",
+        "buildPre": "vite build --mode preproduction",
+        "build": "vite build --mode production",
         "preview": "vite preview",
-        "lint": "eslint .",
-        "lint:fix": "eslint . --fix",
-        "format": "prettier --write .",
-        "format:check": "prettier --check .",
+        "lint": "eslint . --cache",
+        "lint:fix": "eslint . --cache --fix",
         "test": "vitest",
         "test:run": "vitest run",
-        "test:e2e": "playwright test"
+        "test:e2e": "playwright test",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
     }
 }
 ```
 
-确保 ESLint、Prettier、Vitest 和 Playwright
-配置与脚本真实匹配。不要只添加脚本而不提供对应配置。
+ESLint、Prettier、Vitest、Playwright 配置与脚本必须真实匹配，不要只加脚本不配配置。
 
 ---
 
@@ -355,7 +380,7 @@ UI 设计系统是模板的核心资产。所有页面和组件应遵循 `docs/D
 - 不使用千篇一律的 AI 默认页面风格。
 - 统一颜色、字体、间距、圆角、阴影和动效。
 - 兼顾桌面端和移动端。
-- 支持 Light / Dark 两种主题。
+- 支持 Light / Dark / System 三种主题模式。
 - 优先使用设计 Token，不随意散落任意 CSS 数值。
 - 确保键盘可操作、焦点状态清晰、颜色对比度合理。
 
@@ -363,61 +388,52 @@ UI 设计系统是模板的核心资产。所有页面和组件应遵循 `docs/D
 
 创建 `docs/DESIGN.md`，至少定义：
 
----
+| 领域          | 内容                                                   |
+| ------------- | ------------------------------------------------------ |
+| Color         | 三层 token 色板（原始 / zone / shadcn 语义），含对比度 |
+| Typography    | 字体族、字号、字重、行高                               |
+| Spacing       | 基础间距尺度                                           |
+| Radius        | 各档圆角及其使用场景                                   |
+| Shadow        | 卡片与弹层的阴影层级                                   |
+| Layout        | Container、Grid、Breakpoint                            |
+| Components    | Button、Input、Card、Dialog、Table 等视觉规则          |
+| Interaction   | Hover、Focus、Active、Disabled、Loading                |
+| Motion        | 动画时长、缓动曲线、减少动态效果                       |
+| Theme         | Light / Dark 主题映射与切换机制                        |
+| Accessibility | 键盘操作、ARIA、对比度、焦点可见性                     |
 
-领域 内容
-
----
-
-Color Primary、Secondary、Destructive、Muted、Background、Foreground、Border
-
-Typography 字体族、字号、字重、行高
-
-Spacing 基础间距尺度
-
-Radius 小、中、大圆角
-
-Shadow Card、Dropdown、Dialog 阴影层级
-
-Layout Container、Grid、Breakpoint
-
-Components Button、Input、Card、Dialog、Table 等视觉规则
-
-Interaction Hover、Focus、Active、Disabled、Loading
-
-Motion 动画时长、缓动曲线、减少动态效果
-
-Theme Light / Dark 主题映射
-
-Accessibility 键盘操作、ARIA、对比度、焦点可见性
-------------------------------------------------------------------------------------------------------------
-
-颜色建议使用 OKLCH，并通过 CSS Variables 与 shadcn
-主题变量统一管理。变量命名必须与实际 shadcn 版本和生成组件保持一致。
+颜色使用 **hex**，按三层结构管理：原始色板 `--c-*` → zone token（`--text`、`--line`、
+`--brand` 等）→ shadcn 语义 token（`--background`、`--primary` 等）。只改原始色板即可
+切换整套配色；变量命名与实际 shadcn 版本保持一致。字体为自托管 Inter Variable（拉丁/数字）
+与 JetBrains Mono（数字、时间戳、代码），中文回落系统字体。
 
 ### 5.3 主题能力
 
-实现：
+当前实现：
 
-- Light / Dark / System 三种模式。
-- 主题选择持久化。
-- 首次加载尽可能避免主题闪烁。
-- 主题变量集中维护。
-- 不在业务组件中硬编码主题颜色。
+- 三态：`light` / `dark` / `system`，入口在 `src/hooks/use-theme.js`，用
+  `useSyncExternalStore` 订阅 localStorage 与 `matchMedia`。
+- 偏好键为 `fe-template-theme`；实际主题表现为 `<html class="dark">`。
+- 首屏由 `src/index.html` 的内联脚本在样式之前应用，避免闪白；该脚本与 hook
+  共用同一判定逻辑，改动需同步两处。
+- `:root` 为浅色、`.dark` 覆盖原始色板；zone 与语义映射只写一次。
+- `theme-color` meta 随实际主题更新。
+- 业务组件只使用 token，不写死颜色。
 
 ### 5.4 示例页面
 
-模板至少包含：
+模板包含以下页面，均在 `src/features/app1/pages/` 下按路由懒加载：
 
-1.  **Dashboard**：统计卡片、图表、活动列表。
-2.  **Components**：展示常用 shadcn 组件及状态。
-3.  **Data Table**：搜索、排序、分页、行选择、操作菜单。
-4.  **Form**：表单校验、错误提示、提交状态。
-5.  **Settings**：用户偏好、主题设置。
-6.  **Login**：登录表单示例。
-7.  **404**：未找到页面。
-8.  **403**：无权限页面。
-9.  **Empty State**：空状态示例。
+1.  **Dashboard** `/app1/dashboard`：统计卡片、双序列趋势图、渠道分布、活动列表。
+2.  **Components** `/app1/components`：Button / Badge / 表单控件 / 反馈状态 / 进度。
+3.  **Data Table** `/app1/data-table`：搜索、排序、分页、行选择、操作菜单。
+4.  **Form** `/app1/form`：zodResolver 与字段 rules、依赖校验、Form.List、错误定位。
+5.  **Settings** `/app1/settings`：三态主题预览卡、通知开关。
+6.  **Login** `/login`：独立布局的登录表单示例，不接真实认证。
+7.  **404** `/404`：未找到页面。
+8.  **403** `/app1/403`：无权限页面。
+9.  **Empty State** `/app1/empty`：无数据、搜索无结果、引导创建。
+10. **用户列表** `/app1/users`：TanStack Query + DataTable + 弹窗 / 抽屉组合。
 
 这些页面既是模板演示，也是后续 AI
 实现新功能时可参考的代码样例。不要将示例页面伪装成真实业务功能。
@@ -426,16 +442,12 @@ Accessibility 键盘操作、ARIA、对比度、焦点可见性
 
 ## 6. 通用组件建设
 
-优先沉淀有明确复用价值的组件：
+当前沉淀的通用组件：
 
-- `PageContainer`
-- `PageHeader`
-- `DataTable`
-- `ConfirmDialog`
-- `SearchForm`
-- `EmptyState`
-- `LoadingState`
-- `ErrorState`
+- `components/layout`：`PageContainer`、`PageHeader`
+- `components/ui`：`DataTable`（TanStack Table 封装）、`Empty` 组件族
+- `components/common`：`ConfirmDialog`、`SearchForm`、`LoadingState`、`ErrorState`、
+  `ResultPage`、`ThemeToggle`
 
 组件要求：
 
@@ -455,32 +467,37 @@ Accessibility 键盘操作、ARIA、对比度、焦点可见性
 
 ### 7.1 Axios
 
-创建统一 Axios 实例，至少支持：
+`src/lib/axios.js` 是唯一请求实例，当前能力：
 
-- `baseURL` 从环境变量读取。
-- 合理的请求超时。
-- 统一请求和响应拦截器。
-- 统一错误处理。
-- 预留 Token 注入和刷新机制，但不要实现不必要的复杂认证流程。
-- 不在 React 展示组件中直接创建 Axios 实例。
-- API 函数集中管理，页面通过 Hook 或服务层调用。
+- `baseURL` 来自 `VITE_API_BASE_URL`，为空走同源相对路径；超时 90s，`withCredentials: true`。
+- 默认 `application/x-www-form-urlencoded`；显式传入 `Content-Type` 时跳过序列化；
+  `FormData` / `Blob` 等原始请求体自动移除默认头，避免 multipart 丢失 boundary。
+- CSRF：每个请求**实时**读取 `VITE_CSRF_COOKIE` / `VITE_UCSRF_COOKIE` 对应的 cookie，
+  不在模块加载时缓存。
+- 登录态：响应体 `RetCode` 或 HTTP 401/403 命中 `VITE_AUTH_ERROR_CODES` 时，
+  按需跳转 `VITE_PASSPORT_URL`，并把原响应体作为 rejection 抛出。
+- 认证扩展点：`readAccessToken()` 默认返回 `null`，接入认证时替换该函数即可；
+  模板不实现 token 刷新流程。
+- 页面不直接创建 Axios 实例；API 函数放在 `features/<name>/services`。
 
-提供 `.env.example`，不得提交真实密钥或 Token。
+`.env.example` 只放变量名与示例占位值，不得提交真实密钥。
 
 ### 7.2 TanStack Query
 
-- 在应用 Provider 中创建 QueryClient。
-- 集中配置默认 staleTime、retry 等合理策略。
-- 查询和 mutation 按业务语义组织。
-- mutation 成功后明确处理缓存失效或更新。
+- `src/lib/query-client.js` 导出全局 `QueryClient`：`staleTime: 30s`、
+  失败重试 1 次（4xx 不重试）、关闭窗口聚焦自动刷新。
+- `src/app/providers/index.jsx` 挂载 `QueryClientProvider`。
+- 查询条件即 queryKey；示例见 `features/app1/hooks/use-users.js`。
+- mutation 成功后在 `onSuccess` 里 `invalidateQueries`，页面不手动刷新。
 - 页面展示 Loading、Error、Empty 状态。
 
 ### 7.3 Zustand
 
-- 只存放跨组件共享的客户端状态。
-- Store 按领域拆分。
-- 避免建立一个无限膨胀的全局 Store。
-- 对需要持久化的状态明确选择持久化范围，避免保存敏感数据。
+- 只存放跨组件共享的客户端状态；当前业务尚未建立 store，`stores/` 为空占位。
+- `src/lib/storeFactory.js` 为「加载一次、全局复用」的异步数据提供样板切片
+  （请求代次 + in-flight 去重）。
+- Store 按领域拆分，避免无限膨胀；持久化时明确范围，不保存敏感数据。
+- 主题不使用 Zustand，见 5.3。
 
 ---
 
@@ -489,19 +506,18 @@ Accessibility 键盘操作、ARIA、对比度、焦点可见性
 目标是让 Claude Code 和 OpenCode 尽可能共用一份 Skill
 文件，减少重复维护。
 
-### 8.1 建议 Skills
+### 8.1 Skills 清单
 
-Skill 职责 优先级
-
----
-
-`frontend-design` 页面视觉设计与实现指导 P0
-`ui-ux-pro-max` 设计系统、风格与 UX 方案 P0
-`shadcn` shadcn 组件查询、安装与组合 P0
-`web-design-guidelines` UI、可访问性和响应式审查 P1
-`vercel-react-best-practices` React 性能与开发最佳实践 P1
-`vercel-composition-patterns` React 组件组合模式 P1
-`emil-design-eng` 动效与微交互 P2
+| Skill                         | 职责                        | 优先级 |
+| ----------------------------- | --------------------------- | ------ |
+| `frontend-design`             | 页面视觉设计与实现指导      | P0     |
+| `ui-ux-pro-max`               | 设计系统、风格与 UX 方案    | P0     |
+| `shadcn`                      | shadcn 组件查询、安装与组合 | P0     |
+| `web-design-guidelines`       | UI、可访问性和响应式审查    | P1     |
+| `vercel-react-best-practices` | React 性能与开发最佳实践    | P1     |
+| `vercel-composition-patterns` | React 组件组合模式          | P1     |
+| `emil-design-eng`             | 动效与微交互                | P2     |
+| `form-validation`             | 本项目表单验证规范（自建）  | P0     |
 
 Skills 是按任务触发的专项知识，不是每次任务都必须全部加载。
 
@@ -513,10 +529,10 @@ Skills 是按任务触发的专项知识，不是每次任务都必须全部加�
 .agents/skills/
 ```
 
-安装前先核对当前 Claude Code、OpenCode 和 `skills` CLI
-版本对通用目录的支持情况。如果某个工具版本不能识别
-`.agents/skills/`，再使用其官方支持的项目级目录或链接方案；不要未经验证就复制多份
-Skill。
+Skill 实体统一放 `.agents/skills/`，随仓库提交。OpenCode 原生扫描该目录；
+Claude Code 只认 `.claude/skills/`，因此在 `.claude/skills/` 下为每个 Skill 建
+指向 `../../.agents/skills/<name>` 的相对软链，并把软链一并提交。
+`skills-lock.json` 记录来源与哈希。不要复制多份实体。
 
 ### 8.3 安装命令参考
 
@@ -526,176 +542,61 @@ Skill。
 npx skills add --help
 ```
 
-尝试安装：
+安装命令（`skills` CLI 会自动生成 `.claude/skills` 软链）：
 
 ```bash
-npx skills add anthropics/skills \
-  --skill frontend-design -a claude-code -a opencode
-
-npx skills add shadcn/ui \
-  --skill shadcn -a claude-code -a opencode
-
-npx skills add vercel-labs/agent-skills \
-  --skill web-design-guidelines -a claude-code -a opencode
-
-npx skills add vercel-labs/agent-skills \
-  --skill vercel-react-best-practices -a claude-code -a opencode
-
-npx skills add vercel-labs/agent-skills \
-  --skill vercel-composition-patterns -a claude-code -a opencode
+npx skills add anthropics/skills --skill frontend-design -a claude-code -a opencode -y
+npx skills add shadcn/ui --skill shadcn -a claude-code -a opencode -y
+npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code -a opencode -y
+npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices -a claude-code -a opencode -y
+npx skills add vercel-labs/agent-skills --skill vercel-composition-patterns -a claude-code -a opencode -y
+npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max -a claude-code -a opencode -y
+npx skills add emilkowalski/skills --skill emil-design-eng -a claude-code -a opencode -y
 ```
 
-UI UX Pro Max 使用独立 CLI。先查看当前仓库 README 和 CLI
-帮助，再按当前版本安装：
+另有项目自建 Skill `form-validation`，实体直接在 `.agents/skills/form-validation/`。
 
-```bash
-npm install -g ui-ux-pro-max-cli
-uipro --help
-```
-
-根据 CLI 支持情况分别初始化 Claude Code、OpenCode 或通用 Agent Skills
-目录。避免同一个 Skill 被重复安装到多个位置。
-
-Emil Design Engineering 为可选 Skill，先检查仓库中实际的 Skill
-名称，再安装，不要猜测名称。
+`.claude/skills/` 只需软链，不复制实体。
 
 ### 8.4 安装验证
 
-- 检查每个 Skill 目录中是否存在 `SKILL.md`。
-- 阅读 Skill 的 frontmatter，确认名称和描述有效。
-- 确认 Skill 中的脚本、资源路径和依赖完整。
-- 分别启动 Claude Code 和 OpenCode，验证可以发现项目 Skills。
-- 在 README 中记录安装和验证方式。
-- 不要把无法验证的兼容性写成已支持。
+- 检查每个 Skill 目录中是否存在 `SKILL.md`，frontmatter 的 `name` / `description` 有效。
+- 确认 `.claude/skills/<name>` 是指向 `.agents/skills/<name>` 的相对软链。
+- 确认 Skill 内的脚本与资源路径完整。
+- 在 Claude Code 中查看 Skill 列表、OpenCode 中查看项目 Skills，确认可被发现。
+- 在 README 记录安装与验证方式；未验证的兼容性不要写成已支持。
 
 ---
 
 ## 9. AI 开发规范：AGENTS.md
 
-在项目根目录创建 `AGENTS.md`，作为 Claude Code 和 OpenCode
-共享的项目规则。
+`AGENTS.md` 位于项目根目录，作为 Claude Code 和 OpenCode 共享的项目规则，
+使用中文编写，是仓库内**唯一权威**的 AI 规则文件，内容比本节
+的要点更细。核心约定：
 
-建议内容：
+- **技术栈**：React + Vite + JavaScript/JSX + Tailwind v4 + shadcn（Base UI）+ React Router +
+  TanStack Query + Zustand + Axios + RHF/Zod + TanStack Table + Recharts + Vitest + Playwright。
+  不引入 TypeScript、Next.js 或其他 UI 框架。
+- **目录与归属**：`components/ui` 放纯展示 shadcn 组件；`components/common` 放含业务/hooks 依赖的
+  跨业务组件；`components/layout` 放页面骨架；业务代码留在 `features/<name>`。
+- **状态**：服务端数据只用 TanStack Query；客户端共享状态用 Zustand；组件内用 `useState`；
+  不复制服务端数据。
+- **API**：只用 `src/lib/axios.js`；页面不直接调用 Axios；API 函数按 feature 放在 services。
+- **样式**：只用 token，不硬编码色值；Tailwind v4 简写与 `*:` 子元素变体按 `eslint.config.js`
+  的规则书写；不引入其他 CSS 框架。
+- **设计**：新增页面前先读 `docs/DESIGN.md`，复用已有组件，覆盖 Loading / Empty / Error / Disabled，
+  并检查响应式与可访问性。
+- **质量**：提交前跑 `pnpm lint`、`pnpm test:run`、`pnpm build`；不要把未执行的命令写成通过。
 
-```markdown
-# AGENTS.md
-
-## 1. Project Overview
-
-This is a reusable React SPA starter template.
-
-Technology stack:
-
-- React
-- Vite
-- JavaScript (ES Modules)
-- Tailwind CSS v4
-- shadcn/ui
-- React Router
-- TanStack Query
-- Zustand
-
-Do not introduce Next.js, TypeScript, or another UI framework
-unless explicitly requested.
-
-## 2. Language Rules
-
-- Use JavaScript and JSX.
-- Do not create .ts or .tsx files.
-- Use ES Modules.
-- Use JSDoc when type hints or API documentation are useful.
-- Use Zod for runtime data validation when appropriate.
-
-## 3. Component Rules
-
-- Prefer existing shadcn/ui components.
-- Reuse existing shared components.
-- Do not duplicate components with the same purpose.
-- Keep UI components independent from business logic.
-- Prefer composition over excessive boolean props.
-- Keep component APIs small and semantic.
-
-## 4. Styling Rules
-
-- Use Tailwind CSS v4.
-- Use shadcn CSS variables and design tokens.
-- Do not introduce another CSS framework.
-- Avoid arbitrary values when design tokens already exist.
-- Avoid excessive inline styles.
-- Support responsive layouts and light/dark themes.
-
-## 5. Architecture Rules
-
-- Put shadcn components in components/ui.
-- Put reusable components in components/common.
-- Put layout components in components/layout.
-- Keep business modules inside features.
-- Put API requests in services.
-- Put global client state in stores.
-- Put cross-feature hooks in hooks.
-- Keep feature-specific logic inside its feature.
-
-## 6. State Management
-
-- Use TanStack Query for server state.
-- Use Zustand for shared client state.
-- Use local React state for component-level state.
-- Do not duplicate server data in Zustand.
-
-## 7. API Rules
-
-- Use the shared Axios instance.
-- Centralize authentication and error handling.
-- Do not call Axios directly inside presentation components.
-- Keep API functions separate from UI components.
-
-## 8. UI Design Rules
-
-Before implementing a new page:
-
-1. Understand the page purpose and primary user task.
-2. Define the visual hierarchy.
-3. Reuse the project's design tokens.
-4. Check existing components before creating new ones.
-5. Consider loading, empty, error and disabled states.
-6. Consider responsive behavior and accessibility.
-
-Follow docs/DESIGN.md.
-
-## 9. Code Quality
-
-- Keep components focused and readable.
-- Avoid unnecessary abstractions.
-- Extract duplicated logic into reusable functions.
-- Avoid unnecessary dependencies.
-- Handle loading and error states explicitly.
-- Remove unused imports and dead code.
-
-## 10. Workflow
-
-For new features:
-
-1. Inspect the existing project structure.
-2. Understand requirements and constraints.
-3. Identify reusable components and hooks.
-4. Plan the implementation when the task is non-trivial.
-5. Implement the feature.
-6. Run lint and relevant tests.
-7. Run production build when appropriate.
-8. Summarize changed files and verification results.
-
-Never claim a command or test passed unless it was actually executed.
-```
+具体条目以仓库根目录的 `AGENTS.md` 为准，本节不重复维护。
 
 ### 9.1 规则分层
 
-- `AGENTS.md`：Claude Code 与 OpenCode 共用的项目规则。
-- `.agents/skills/`：通用专项 Skills。
-- `CLAUDE.md`：如确有必要，只保留 Claude
-  专属补充或指向共享规则的轻量入口。
-- `.claude/rules/`：仅放 Claude Code 专属规则。
-- `.opencode/agents/`：仅放 OpenCode 专属 Agent 配置。
-- `docs/`：设计规范、架构和组件文档。
+- `AGENTS.md`：Claude Code 与 OpenCode 共用的项目规则（中文，唯一权威）。
+- `.agents/skills/`：Skills 实体；`.claude/skills/` 为指向它的软链。
+- `docs/`：`DESIGN.md`、`ARCHITECTURE.md`、`COMPONENTS.md`。
+- 不设项目级 `CLAUDE.md`、`.claude/rules/` 或 `.opencode/`：当前没有需要单独维护的工具专属规则，
+  多一份就是多一处漂移。
 
 不要在多个文件重复维护同一条规则。共享规则以 `AGENTS.md` 为主。
 
@@ -713,8 +614,8 @@ Never claim a command or test passed unless it was actually executed.
 6.  **代码实现**：遵守目录、状态、API 和样式规范。
 7.  **状态补齐**：处理 Loading、Empty、Error、Disabled 等状态。
 8.  **质量审查**：检查响应式、可访问性、交互反馈和视觉一致性。
-9.  **验证**：执行 lint、相关测试和生产构建；必要时使用 Playwright
-    检查浏览器效果。
+9.  **验证**：执行 `pnpm lint`、`pnpm test:run`、`pnpm build`；必要时用
+    `pnpm test:e2e` 或 Playwright 检查浏览器效果。
 10. **交付总结**：列出修改文件、实现内容、验证结果和未完成事项。
 
 ### 10.1 页面开发提示词模板
@@ -736,7 +637,7 @@ Never claim a command or test passed unless it was actually executed.
 
 - React + JavaScript
 - Tailwind CSS v4
-- shadcn/ui
+- shadcn/ui（Base UI）
 - Lucide React
 - 不使用 TypeScript
 - 不使用 Next.js
@@ -761,11 +662,12 @@ Never claim a command or test passed unless it was actually executed.
 
 ## 完成后
 
-1. 检查 ESLint。
-2. 运行相关测试。
-3. 检查页面响应式和交互状态。
-4. 使用浏览器验证关键流程（如环境允许）。
-5. 总结实现内容和遗留问题。
+1. 运行 `pnpm format:check` 与 `pnpm lint`。
+2. 运行 `pnpm test:run`。
+3. 运行 `pnpm build`。
+4. 检查页面响应式（含 390px）和交互状态。
+5. 使用浏览器验证关键流程（如环境允许）。
+6. 总结实现内容和遗留问题。
 ```
 
 ---
@@ -774,32 +676,35 @@ Never claim a command or test passed unless it was actually executed.
 
 ### 11.1 Vitest
 
-- 配置 `jsdom` 环境。
-- 配置 Testing Library。
-- 提供至少一个示例组件测试。
-- 测试脚本必须可以在无交互模式下执行。
-- 不要为了追求覆盖率而编写没有价值的测试。
+- 配置在 `vite.config.js` 的 `test` 段（不另建 `vitest.config.js`）：`environment: 'jsdom'`、
+  `globals: true`、`setupFiles: ['../scripts/vitest-setup.js']`。
+- `scripts/vitest-setup.js` 注入 `@testing-library/jest-dom/vitest`、补齐 jsdom 缺失的
+  `matchMedia`，并在每个用例后 `cleanup()`。
+- 测试就近放在被测模块同级的 `__tests__/`，用 `@/` 精确路径引用。
+- 当前覆盖：纯函数（请求序列化、轮询、store 工厂、表单规则）、组件（DataTable、use-theme）。
+- `pnpm test` 为监听模式，`pnpm test:run` 为单次执行。
 
 ### 11.2 Playwright
 
-- 配置至少一个基础 E2E 示例。
-- 验证应用可以正常打开。
-- 验证路由跳转和关键交互。
-- 提供浏览器安装说明。
-- 不要将未执行的 E2E 测试标记为通过。
+- 配置在 `playwright.config.js`：`testDir: './tests/e2e'`，`baseURL: http://localhost:5173`，
+  自动启动 `pnpm dev`，Chromium 项目。
+- 当前用例：首页打开、导航跳转、主题切换与持久化、未知路由重定向。
+- 首次运行需 `pnpm exec playwright install chromium`。
+- 不要将未执行的 E2E 测试标记为通过；产物 `test-results/`、`playwright-report/` 不入库。
 
 ### 11.3 完成验收命令
 
 ```bash
-npm run lint
-npm run test:run
-npm run build
+pnpm format:check
+pnpm lint
+pnpm test:run
+pnpm build
 ```
 
 Playwright 浏览器环境就绪后再执行：
 
 ```bash
-npm run test:e2e
+pnpm test:e2e
 ```
 
 ---
@@ -809,81 +714,70 @@ npm run test:e2e
 README 至少包含：
 
 1.  项目介绍和技术栈。
-2.  Node.js 版本要求。
-3.  安装依赖和启动命令。
+2.  Node.js 版本要求（`^22.22.0 || >=24`，见 `package.json` 的 `engines`）。
+3.  安装依赖和启动命令（pnpm）。
 4.  环境变量配置说明。
 5.  项目目录结构。
 6.  shadcn/ui 组件添加方式。
-7.  主题切换方式。
-8.  测试、Lint 和 Build 命令。
+7.  主题切换方式（三态、持久化、token 位置）。
+8.  测试、Lint、Format 和 Build 命令。
 9.  Claude Code / OpenCode Skills 安装与验证方式。
-10. AI 开发规范文档入口。
+10. 文档入口：`docs/DESIGN.md`、`docs/ARCHITECTURE.md`、`docs/COMPONENTS.md`、`AGENTS.md`。
 
 提供 `.env.example`，只放变量名和示例占位值，不放真实密钥。
 
 ---
 
-## 13. 实施顺序
+## 13. 构建顺序
 
-请按阶段实施，每个阶段完成后检查结果。
+按阶段实施，每个阶段完成后跑一次对应验证。
 
-### Phase 0：项目检查
+### 阶段 1：基础工程
 
-- 检查当前目录和 Git 状态。
-- 检查 Node.js、npm/pnpm 版本。
-- 检查已有代码和配置。
-- 给出实施计划；如果存在可能破坏用户内容的操作，先询问。
+- 初始化 Vite + React JavaScript 工程（单入口 `src/index.html`）。
+- 配置 Tailwind CSS v4（`@tailwindcss/vite`，不引入 PostCSS）。
+- 配置 `@/*` 别名与 `jsconfig.json`。
+- 初始化 shadcn（`base-nova` / Base UI），确保生成 `.jsx`。
+- 安装运行时与开发依赖（见 4.5），配置 ESLint、Prettier、Vitest、Playwright 脚本。
+- 配置 `vite.config.js` 的 `root` / `cacheDir` / `envDir` / `publicDir` / 别名 / 分包 / Vitest。
 
-### Phase 1：基础工程
+### 阶段 2：设计系统与通用组件
 
-- 创建或整理 Vite + React JavaScript 工程。
-- 配置 Tailwind CSS v4。
-- 配置路径别名。
-- 初始化 shadcn/ui，确保生成 JSX。
-- 安装并配置基础依赖。
-- 配置路由、Provider、Axios、Query 和 Zustand。
-- 配置 ESLint、Prettier、Vitest 和 Playwright。
+- 建立 `styles/themes.css` 的三层 token，`:root` 浅色、`.dark` 深色。
+- 接入 Inter / JetBrains Mono 自托管字体。
+- 实现 `hooks/use-theme.js` 与 `index.html` 首屏脚本。
+- 调整基础组件（Input / Select / Textarea / Button / Checkbox / Radio / Switch / Card / Table）。
+- 建立 `PageContainer`、`PageHeader`、`DataTable`、`ConfirmDialog`、`SearchForm`、
+  `LoadingState`、`ErrorState`、`ResultPage`、`ThemeToggle`。
+- 编写 `docs/DESIGN.md` 与 `docs/COMPONENTS.md`。
 
-### Phase 2：设计系统与通用组件
+### 阶段 3：示例页面
 
-- 建立 CSS 主题 Token。
-- 实现 Light / Dark / System 主题。
-- 创建 `docs/DESIGN.md`。
-- 创建 `docs/COMPONENTS.md`。
-- 建立必要的通用组件。
-- 确保组件有清晰示例。
+- Dashboard、Components、Data Table、Form、Settings、Login、403、404、Empty State、用户列表。
+- 页面按路由懒加载；图表库单独分包。
 
-### Phase 3：示例页面
+### 阶段 4：AI 工程化
 
-- Dashboard。
-- Components Showcase。
-- Data Table。
-- Form。
-- Settings。
-- Login。
-- 403、404 和 Empty State。
+- 编写 `AGENTS.md`（中文，权威规则）。
+- 安装 Skills 到 `.agents/skills/`，在 `.claude/skills/` 建软链，提交 `skills-lock.json`。
+- 编写 `docs/ARCHITECTURE.md`，完善 README。
+- 在 Claude Code 与 OpenCode 中验证 Skills 可被发现。
 
-### Phase 4：AI 工程化
+### 阶段 5：验收
 
-- 创建 `AGENTS.md`。
-- 配置通用 Skills。
-- 验证 Claude Code 和 OpenCode 的 Skill 发现能力。
-- 创建 `docs/ARCHITECTURE.md`。
-- 完善 README。
+```bash
+pnpm format:check
+pnpm lint
+pnpm test:run
+pnpm build
+pnpm test:e2e   # 需先 pnpm exec playwright install chromium
+```
 
-### Phase 5：验收
-
-- 安装依赖成功。
-- 开发服务器可以启动。
-- 主要页面可以访问。
-- Light / Dark 主题正常。
-- shadcn 组件正常工作。
-- ESLint 无未解决错误。
-- Vitest 测试通过。
-- Vite 生产构建通过。
-- Playwright 基础测试在环境允许时通过。
-- Claude Code 和 OpenCode 均能读取共享规则；Skills
-  兼容性经过实际验证。
+- 开发服务器可以启动，主要页面可访问。
+- 浅色 / 深色 / 跟随系统均正常，刷新后主题保持。
+- shadcn 组件、表单、表格、图表正常工作。
+- 移动端（390px）无横向滚动。
+- Claude Code 与 OpenCode 均能读取 `AGENTS.md` 与 `.agents/skills/`。
 
 ---
 
@@ -891,25 +785,28 @@ README 至少包含：
 
 实施完成后，请汇报：
 
-- [ ] 完整项目目录。
-- [ ] `package.json` 和锁文件。
-- [ ] Vite、Tailwind、shadcn 配置。
-- [ ] React Router 和全局 Providers。
-- [ ] Axios、TanStack Query、Zustand 基础设施。
-- [ ] Light / Dark / System 主题。
-- [ ] 通用组件。
-- [ ] 示例页面。
-- [ ] Vitest 和 Playwright 配置及示例。
-- [ ] `AGENTS.md`。
-- [ ] `.agents/skills/` 及 Skills 验证结果。
-- [ ] `docs/DESIGN.md`。
-- [ ] `docs/ARCHITECTURE.md`。
-- [ ] `docs/COMPONENTS.md`。
+- [ ] 完整项目目录（见 §3）。
+- [ ] `package.json`、`pnpm-lock.yaml`、`skills-lock.json`。
+- [ ] Vite（含 Vitest）、Tailwind、shadcn（Base UI）配置。
+- [ ] `jsconfig.json` 与 `@/*` 别名。
+- [ ] React Router 与全局 Providers（TanStack Query）。
+- [ ] Axios、TanStack Query、Zustand / storeFactory 基础设施。
+- [ ] Light / Dark / System 主题、首屏防闪烁、`theme-color` 同步。
+- [ ] 三层设计 token 与自托管字体。
+- [ ] 通用组件（见 §6）。
+- [ ] 示例页面（见 §5.4）。
+- [ ] Vitest + Testing Library 与 Playwright 配置及示例。
+- [ ] `AGENTS.md`（中文，权威规则）。
+- [ ] `.agents/skills/` 实体与 `.claude/skills/` 软链，Skills 已验证。
+- [ ] `docs/DESIGN.md`、`docs/ARCHITECTURE.md`、`docs/COMPONENTS.md`。
 - [ ] README 和 `.env.example`。
 
-最后执行验收命令，并明确报告： - 实际执行了哪些命令。 -
-哪些命令通过或失败。 - 哪些功能尚未完成。 - Claude Code 与 OpenCode 的
-Skills 是否分别验证成功。
+最后执行验收命令，并明确报告：
+
+- 实际执行了哪些命令。
+- 哪些命令通过或失败。
+- 哪些功能尚未完成。
+- Claude Code 与 OpenCode 的 Skills 是否分别验证成功。
 
 **重要：不要只生成文档和空目录。目标是交付一个真正可以安装、启动、开发、构建和继续扩展的
 React 项目模板。**
