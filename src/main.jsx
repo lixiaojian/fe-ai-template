@@ -1,13 +1,16 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
-import '@shared/styles/index.css';
-import App from './App';
+import '@/styles/globals.css';
+import { AppProviders } from '@/app/providers/index.jsx';
+import App from '@/app/App.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
-        <BrowserRouter>
-            <App />
-        </BrowserRouter>
+        <AppProviders>
+            <BrowserRouter>
+                <App />
+            </BrowserRouter>
+        </AppProviders>
     </React.StrictMode>
 );

@@ -5,7 +5,7 @@
     "tsx": false,
     "tailwind": {
         "config": "",
-        "css": "src/shared/styles/index.css",
+        "css": "src/styles/globals.css",
         "baseColor": "slate",
         "cssVariables": true,
         "prefix": ""
@@ -13,11 +13,11 @@
     "iconLibrary": "lucide",
     "rtl": false,
     "aliases": {
-        "components": "@shared/ui/general",
+        "components": "@/components/common",
         "utils": "cn",
-        "ui": "@shared/ui/general",
-        "lib": "@shared/lib",
-        "hooks": "@shared/hooks"
+        "ui": "@/components/ui/general",
+        "lib": "@/lib",
+        "hooks": "@/hooks"
     },
     "menuColor": "default",
     "menuAccent": "subtle",

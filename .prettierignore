@@ -1,9 +1,19 @@
 dist
+build
 node_modules
 pnpm-lock.yaml
 *.min.js
 .idea
 demo
+test-results
+playwright-report
+coverage
+.playwright-cli
 # 从 shadcn 上游 vendor 的工具类：prettier 会把 calc(alpha * 0.2) 改成 calc(alpha* 0.2)，
 # 属纯噪声改动，且该文件刻意保持与上游一致的排版，故排除
-src/shared/styles/utilities.css
+src/styles/utilities.css
+# 历史设计文档：记录的是当时的实现与路径，不随代码演进重写
+docs/superpowers/
+# 第三方 Skills：上游按自身风格维护，格式化只会制造与上游的 diff
+.agents/skills/
+.claude/skills/

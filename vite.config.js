@@ -23,17 +23,37 @@ export default defineConfig({
                 index: path.resolve(import.meta.dirname, 'src/index.html'),
             },
             output: {
-                // 第三方依赖统一打入 vendor chunk，业务代码打入入口 chunk
+                // 分包策略：图表库单独成 chunk，只在 Dashboard 被懒加载时才下载。
+                // 其余第三方依赖统一进 vendor，业务代码留在入口 chunk。
                 codeSplitting: {
-                    groups: [{ name: 'vendor', test: /node_modules/, priority: 10 }],
+                    groups: [
+                        {
+                            name: 'charts',
+                            test: /node_modules[\\/](recharts|d3-|victory|@reduxjs)/,
+                            priority: 20,
+                        },
+                        { name: 'vendor', test: /node_modules/, priority: 10 },
+                    ],
                 },
             },
         },
     },
+    // Vite root 指向 src/，publicDir 默认相对 root（即 src/public）。
+    // 这里显式指回仓库根 public/，与常见约定一致（favicon、图片等静态资源）。
+    publicDir: path.resolve(import.meta.dirname, 'public'),
     resolve: {
         alias: {
-            '@shared': path.resolve(import.meta.dirname, 'src/shared'),
+            '@': path.resolve(import.meta.dirname, 'src'),
         },
+    },
+    // Vitest 走同一份 Vite 配置（含 @ 别名），不另建 vitest.config.js。
+    // 注意 vite root 指向 src/，故 include / setupFiles 均相对 src/ 解析。
+    test: {
+        environment: 'jsdom',
+        globals: true,
+        setupFiles: ['../scripts/vitest-setup.js'],
+        include: ['**/*.test.{js,jsx}'],
+        css: false,
     },
     server: {
         port: 5173,

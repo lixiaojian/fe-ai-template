@@ -16,7 +16,7 @@
 - 不改 `build/`（构建产物）。
 - 代码注释、JSDoc、错误消息统一用中文。
 - 共享 UI 组件必须带 JSDoc（`@file` / `@description` / `@param` / `@returns`），见 `src/shared/ui/AGENTS.md`。
-- `src/shared/ui` 内部组件互相引用走**精确路径**（`@shared/ui/general/button`），禁止 import `@shared/ui/index.js`。
+- `src/shared/ui` 内部组件互相引用走**精确路径**（`@/components/ui/general/button`），禁止 import `@/components/ui/index.js`。
 - 仅在运行时用到 `React.xxx` 时才 `import * as React from 'react'`。
 - 同一元素上禁止写作用于同一 CSS 属性的两个工具类（`cn` 会剥离先写的那个，是死代码）。
 - 已登记进 `@theme inline` 的 token 用短工具类（`text-brand`），不写 `text-(--brand)`；未登记的用 `(--x)` 写法（`text-(--text-3)`）。
@@ -42,7 +42,7 @@
 
 | 文件                                             | 职责                                                               |
 | ------------------------------------------------ | ------------------------------------------------------------------ |
-| `scripts/test-loader.mjs`                        | 已存在。Node 测试用 loader：`@shared/*` 别名、补扩展名、Oxc 转 JSX |
+| `scripts/test-loader.mjs`                        | 已存在。Node 测试用 loader：`@/*` 别名、补扩展名、Oxc 转 JSX |
 | `scripts/register-loader.mjs`                    | 已存在。`register()` 入口                                          |
 | `src/shared/ui/layout/col.jsx`                   | 新增。24 列栅格列                                                  |
 | `src/shared/ui/layout/row.jsx`                   | 新增。24 列栅格行                                                  |
@@ -112,7 +112,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { colClassName, colStyle } from '@shared/ui/layout/col';
+import { colClassName, colStyle } from '@/components/ui/layout/col';
 
 test('span 映射为 col-span-N', () => {
     assert.equal(colClassName({ span: 12 }), 'col-span-12');
@@ -165,7 +165,7 @@ test('空属性返回空值，不产生多余空格', () => {
 pnpm test   # 或精确到文件：node --import ./scripts/register-loader.mjs --test src/shared/ui/layout/__tests__/col.test.jsx
 ```
 
-Expected: FAIL — 无法解析 `@shared/ui/layout/col`。
+Expected: FAIL — 无法解析 `@/components/ui/layout/col`。
 
 - [ ] **Step 4: 实现 Col**
 
@@ -452,7 +452,7 @@ git commit -m "feat(ui): 新增 24 列栅格 Row/Col 组件"
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { compileRules, formatMessage } from '@shared/ui/data-entry/form/rules';
+import { compileRules, formatMessage } from '@/components/ui/data-entry/form/rules';
 
 /** 跑一遍编译后的规则，返回第一条错误消息。 */
 async function run(rules, value, allValues = {}, options = {}) {
@@ -640,7 +640,7 @@ test('未给 message 时使用内置默认文案', async () => {
 pnpm test   # 或精确到文件：node --import ./scripts/register-loader.mjs --test src/shared/ui/data-entry/form/__tests__/rules.test.jsx
 ```
 
-Expected: FAIL — 无法解析 `@shared/ui/data-entry/form/rules`。
+Expected: FAIL — 无法解析 `@/components/ui/data-entry/form/rules`。
 
 - [ ] **Step 3: 实现 rules.js**
 
@@ -929,19 +929,19 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { createElement as h, isValidElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Input } from '@shared/ui/data-entry/input';
-import { Textarea } from '@shared/ui/data-entry/textarea';
-import { Switch } from '@shared/ui/data-entry/switch';
-import { Checkbox } from '@shared/ui/data-entry/checkbox';
-import { RadioGroup, RadioGroupItem } from '@shared/ui/data-entry/radio-group';
+import { Input } from '@/components/ui/data-entry/input';
+import { Textarea } from '@/components/ui/data-entry/textarea';
+import { Switch } from '@/components/ui/data-entry/switch';
+import { Checkbox } from '@/components/ui/data-entry/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/data-entry/radio-group';
 import {
     Select,
     SelectTrigger,
     SelectValue,
     SelectContent,
     SelectItem,
-} from '@shared/ui/data-entry/select';
-import { injectFieldProps, getFieldBinding } from '@shared/ui/data-entry/form/field-adapter';
+} from '@/components/ui/data-entry/select';
+import { injectFieldProps, getFieldBinding } from '@/components/ui/data-entry/form/field-adapter';
 
 /** 渲染注入后的元素，返回 HTML。 */
 function render(child, props) {
@@ -1129,7 +1129,7 @@ test('子元素是数组时取第一个并告警', () => {
 pnpm test   # 或精确到文件：node --import ./scripts/register-loader.mjs --test src/shared/ui/data-entry/form/__tests__/field-adapter.test.jsx
 ```
 
-Expected: FAIL — 无法解析 `@shared/ui/data-entry/form/field-adapter`。
+Expected: FAIL — 无法解析 `@/components/ui/data-entry/form/field-adapter`。
 
 - [ ] **Step 3: 实现 context.js**
 
@@ -1202,12 +1202,12 @@ export { FormContext, ItemContext, ListContext, useFormContext, useItemContext, 
  */
 
 import { Children, cloneElement, isValidElement } from 'react';
-import { Input } from '@shared/ui/data-entry/input';
-import { Textarea } from '@shared/ui/data-entry/textarea';
-import { Switch } from '@shared/ui/data-entry/switch';
-import { Checkbox } from '@shared/ui/data-entry/checkbox';
-import { RadioGroup } from '@shared/ui/data-entry/radio-group';
-import { Select, SelectTrigger } from '@shared/ui/data-entry/select';
+import { Input } from '@/components/ui/data-entry/input';
+import { Textarea } from '@/components/ui/data-entry/textarea';
+import { Switch } from '@/components/ui/data-entry/switch';
+import { Checkbox } from '@/components/ui/data-entry/checkbox';
+import { RadioGroup } from '@/components/ui/data-entry/radio-group';
+import { Select, SelectTrigger } from '@/components/ui/data-entry/select';
 
 /** 未命中适配表时的默认绑定，即 antd 的 value / onChange。 */
 const DEFAULT_BINDING = { valueProp: 'value', trigger: 'onChange' };
@@ -1320,7 +1320,7 @@ git commit -m "feat(form): 新增内部 context 与控件适配表"
 
 **Interfaces:**
 
-- Consumes: `@shared/ui/layout/col` 的 `colClassName`
+- Consumes: `@/components/ui/layout/col` 的 `colClassName`
 - Produces:
     - `normalizeColProps(col) -> Object`：antd 的 `labelCol` / `wrapperCol` 归一为 `Col` 的 props
     - `LABEL_COL_CLASS` / `WRAPPER_COL_CLASS`：内置的默认栅格类名常量
@@ -1341,7 +1341,7 @@ import {
     normalizeColProps,
     DEFAULT_LABEL_COL,
     DEFAULT_WRAPPER_COL,
-} from '@shared/ui/data-entry/form/field-layout';
+} from '@/components/ui/data-entry/form/field-layout';
 
 test('labelCol 归一为 Col 的 props', () => {
     assert.deepEqual(normalizeColProps({ span: 6 }), { span: 6 });
@@ -1474,7 +1474,7 @@ import {
     createFormInstance,
     getValueByPath,
     normalizeValidateTrigger,
-} from '@shared/ui/data-entry/form/use-form';
+} from '@/components/ui/data-entry/form/use-form';
 
 /** 造一个已订阅的 control，模拟 Form 内部的初始化。 */
 function makeControl(options) {
@@ -1728,8 +1728,8 @@ Expected: FAIL — 无法解析模块。
 
 import { useMemo, useState } from 'react';
 import { useForm as useRhfForm, useWatch as useRhfWatch } from 'react-hook-form';
-import { compileRules } from '@shared/ui/data-entry/form/rules';
-import { useFormContext } from '@shared/ui/data-entry/form/context';
+import { compileRules } from '@/components/ui/data-entry/form/rules';
+import { useFormContext } from '@/components/ui/data-entry/form/context';
 
 /** 可聚焦元素选择器，供 scrollToField 定位控件本体。 */
 const FOCUSABLE_SELECTOR = 'input, textarea, select, button, [tabindex]:not([tabindex="-1"])';
@@ -2196,7 +2196,7 @@ git commit -m "feat(form): 新增 useForm 包装、合成 resolver 与 FormInsta
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { resolveStatus } from '@shared/ui/data-entry/form/form-item';
+import { resolveStatus } from '@/components/ui/data-entry/form/form-item';
 
 test('未 touched 且未提交时 status 为 undefined', () => {
     assert.equal(
@@ -2261,24 +2261,24 @@ Expected: FAIL — 无法解析模块。
 import { useEffect, useMemo, useState } from 'react';
 import { useController, useWatch } from 'react-hook-form';
 import { cn } from 'cn';
-import { Label } from '@shared/ui/data-entry/label';
-import { FieldError } from '@shared/ui/data-entry/field';
-import { Col } from '@shared/ui/layout/col';
-import { Row } from '@shared/ui/layout/row';
+import { Label } from '@/components/ui/data-entry/label';
+import { FieldError } from '@/components/ui/data-entry/field';
+import { Col } from '@/components/ui/layout/col';
+import { Row } from '@/components/ui/layout/row';
 import {
     ItemContext,
     useFormContext,
     useItemContext,
     useListContext,
-} from '@shared/ui/data-entry/form/context';
-import { compileRules } from '@shared/ui/data-entry/form/rules';
-import { normalizeValidateTrigger } from '@shared/ui/data-entry/form/use-form';
-import { injectFieldProps } from '@shared/ui/data-entry/form/field-adapter';
+} from '@/components/ui/data-entry/form/context';
+import { compileRules } from '@/components/ui/data-entry/form/rules';
+import { normalizeValidateTrigger } from '@/components/ui/data-entry/form/use-form';
+import { injectFieldProps } from '@/components/ui/data-entry/form/field-adapter';
 import {
     DEFAULT_LABEL_COL,
     DEFAULT_WRAPPER_COL,
     normalizeColProps,
-} from '@shared/ui/data-entry/form/field-layout';
+} from '@/components/ui/data-entry/form/field-layout';
 
 /** 无 warning 时复用的空数组，避免每次渲染产生新引用。 */
 const EMPTY_WARNINGS = [];
@@ -2900,7 +2900,7 @@ git commit -m "feat(form): 新增 Form.Item"
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { createListOperations } from '@shared/ui/data-entry/form/form-list';
+import { createListOperations } from '@/components/ui/data-entry/form/form-list';
 
 /** 造一个记录调用的假 fieldArray。 */
 function makeSpy() {
@@ -2979,8 +2979,8 @@ Expected: FAIL — 无法解析模块。
 import { useMemo } from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { cn } from 'cn';
-import { ListContext, useFormContext } from '@shared/ui/data-entry/form/context';
-import { compileRules } from '@shared/ui/data-entry/form/rules';
+import { ListContext, useFormContext } from '@/components/ui/data-entry/form/context';
+import { compileRules } from '@/components/ui/data-entry/form/rules';
 
 /**
  * 把 RHF 的 fieldArray 方法包装成 antd 的 operation 形状。
@@ -3153,9 +3153,9 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement as h } from 'react';
-import { Form } from '@shared/ui/data-entry/form';
-import { Input } from '@shared/ui/data-entry/input';
-import { isUserEvent, renderRequiredMark } from '@shared/ui/data-entry/form/index.jsx';
+import { Form } from '@/components/ui/data-entry/form';
+import { Input } from '@/components/ui/data-entry/input';
+import { isUserEvent, renderRequiredMark } from '@/components/ui/data-entry/form/index.jsx';
 
 test('isUserEvent：带 type 的 watch 回调视为用户交互', () => {
     assert.equal(isUserEvent({ type: 'change', name: 'a' }), true);
@@ -3234,16 +3234,16 @@ Expected: FAIL — 无法解析模块。
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { cn } from 'cn';
-import { FormContext } from '@shared/ui/data-entry/form/context';
+import { FormContext } from '@/components/ui/data-entry/form/context';
 import {
     createFormInstance,
     useBoundRhf,
     useForm,
     useFormInstance,
     useWatch,
-} from '@shared/ui/data-entry/form/use-form';
-import { FormItem, useItemStatus } from '@shared/ui/data-entry/form/form-item';
-import { FormList, FormErrorList } from '@shared/ui/data-entry/form/form-list';
+} from '@/components/ui/data-entry/form/use-form';
+import { FormItem, useItemStatus } from '@/components/ui/data-entry/form/form-item';
+import { FormList, FormErrorList } from '@/components/ui/data-entry/form/form-list';
 
 /**
  * 判断一次 watch 回调是否由用户交互触发。RHF 在用户输入时会带上 event type，
@@ -3560,7 +3560,7 @@ import {
     SelectValue,
     Switch,
     Textarea,
-} from '@shared/ui';
+} from '@/components/ui';
 
 /**
  * 表单级 Zod schema，演示与字段级 rules 共存。

@@ -1,0 +1,133 @@
+/**
+ * @file 全站设计 token（唯一颜色来源）
+ * @description 明暗双主题色板。挂在 :root 而非 zone 类上，使 Portal 弹层同样可解析。
+ *              三层结构：原始色板 --c-* → zone token（业务代码用）→ shadcn 语义 token。
+ *
+ *              主题切换方式：html 上无 dark 类即浅色，带 dark 类即深色（见 src/hooks/use-theme.js
+ *              与 src/index.html 的首屏脚本）。两套色板只覆盖原始色板，zone 与语义映射只写一次。
+ *
+ *              对比度说明：正文文字对其所处的三种表面（页面底 / 卡片 / 次级面）均 ≥ 4.5:1；
+ *              text-3 在 hover 面（--c-surface-2）上略低于 4.5，属既有的弱化文字档位。
+ */
+
+/* ===== 浅色原始色板（默认）===== */
+:root {
+    color-scheme: light;
+
+    /* 页面与表面 */
+    --c-bg: #f4f5f7; /* 页面底 */
+    --c-surface: #ffffff; /* 卡片/区块 */
+    --c-surface-2: #eef0f3; /* hover / 次级面 */
+    --c-surface-3: #f7f8fa; /* 输入框 */
+
+    /* 文字：fg 在三种表面上 19.03 / 17.44 / 16.67:1 */
+    --c-fg: #101010;
+    --c-fg-2: #4b5563; /* 二级文字：6.93 ~ 7.56:1 */
+    --c-fg-3: #5f6773; /* 三级文字：5.24 ~ 5.72:1 */
+
+    /* 品牌色：白字压在 brand 上 5.06:1 */
+    --c-brand: #3860f4;
+    --c-brand-hi: #2b4fd8; /* 浅底 hover 需压深，深底则提亮 */
+    --c-brand-lo: #1f3fb0;
+    --c-brand-text: #2b4fd8; /* 浅底文字用品牌色：5.73 ~ 6.54:1 */
+
+    /* 状态色：danger 作底色时白字 5.62:1 */
+    --c-danger: #c62828;
+    --c-danger-text: #c62828; /* 4.92 ~ 5.62:1 */
+    --c-danger-text-light: #c62828;
+    --c-success: #157f45; /* 4.43 ~ 5.06:1 */
+    --c-warning: #996200; /* 4.48 ~ 5.12:1 */
+
+    /* 边界：与深色档位（1.28 / 1.60）对齐 */
+    --c-line: #e4e6eb;
+    --c-line-2: #c4c9d2;
+
+    /* 弹层遮罩与阴影：dialog 用较重的 --overlay，drawer 用较轻的 --overlay-soft */
+    --overlay: rgb(0 0 0 / 0.45);
+    --overlay-soft: rgb(0 0 0 / 0.2);
+    --shadow-pop: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+/* ===== 深色原始色板 ===== */
+.dark {
+    color-scheme: dark;
+
+    --c-bg: #101010;
+    --c-surface: #1a1a1a;
+    --c-surface-2: #242424;
+    --c-surface-3: #1f1f1f;
+
+    --c-fg: #ffffff;
+    --c-fg-2: #b3b3b3;
+    --c-fg-3: #8b8b8b;
+
+    --c-brand: #3860f4;
+    --c-brand-hi: #5177f6;
+    --c-brand-lo: #2b4fd8;
+    --c-brand-text: #8aa4ff;
+
+    --c-danger: #e63946;
+    --c-danger-text: #f2565f;
+    --c-danger-text-light: #c62828;
+    --c-success: #2ecc71;
+    --c-warning: #f5a623;
+
+    --c-line: #2e2e2e;
+    --c-line-2: #3d3d3d;
+
+    --overlay: rgb(0 0 0 / 0.7);
+    --overlay-soft: rgb(0 0 0 / 0.1);
+    --shadow-pop: 0 4px 12px rgb(0 0 0 / 0.4);
+}
+
+/* ===== 两主题共用的映射层（只写一次）===== */
+:root {
+    --c-white: #ffffff;
+
+    /* 字体 */
+    --font-sans:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Roboto,
+        sans-serif;
+
+    /* zone token（业务代码使用） */
+    --bg-deep: var(--c-bg);
+    --bg-card: var(--c-surface);
+    --bg-card-hover: var(--c-surface-2);
+    --bg-soft: var(--c-surface-3);
+    --brand: var(--c-brand);
+    --brand-hi: var(--c-brand-hi);
+    --brand-lo: var(--c-brand-lo);
+    --brand-text: var(--c-brand-text);
+    --danger: var(--c-danger);
+    --danger-text: var(--c-danger-text);
+    --danger-text-light: var(--c-danger-text-light);
+    --success: var(--c-success);
+    --warning: var(--c-warning);
+    --text: var(--c-fg);
+    --text-2: var(--c-fg-2);
+    --text-3: var(--c-fg-3);
+    --line: var(--c-line);
+    --line-2: var(--c-line-2);
+
+    /* shadcn 语义 token（与上同源，完整色值格式） */
+    --background: var(--c-bg);
+    --foreground: var(--c-fg);
+    --card: var(--c-surface);
+    --card-foreground: var(--c-fg);
+    --popover: var(--c-surface);
+    --popover-foreground: var(--c-fg);
+    --primary: var(--c-brand);
+    --primary-foreground: var(--c-white);
+    --secondary: var(--c-surface-2);
+    --secondary-foreground: var(--c-fg);
+    --muted: var(--c-surface-2);
+    --muted-foreground: var(--c-fg-2);
+    --accent: var(--c-surface-2);
+    --accent-foreground: var(--c-fg);
+    --destructive: var(--c-danger);
+    --destructive-foreground: var(--c-white);
+    --border: var(--c-line);
+    --input: var(--c-line);
+    --ring: var(--c-brand);
+    --radius: 0px;
+}

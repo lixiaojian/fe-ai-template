@@ -301,7 +301,7 @@ src/shared/ui/layout/col.jsx   # 新增
 
 1. `pnpm lint` 通过（注意：列表 `key` 无 lint 覆盖，靠 code review；不要为此引入 `eslint-plugin-react`）。
 2. `pnpm build` 通过。
-3. `pnpm test` 通过 —— 新增 Node 内置测试：`scripts/test-loader.mjs`（把 `@shared/*` 别名、
+3. `pnpm test` 通过 —— 新增 Node 内置测试：`scripts/test-loader.mjs`（把 `@/*` 别名、
    省略扩展名、JSX 转换接进 `node --test`）+ `scripts/register-loader.mjs`，
    测试文件放在源文件同级的 `__tests__/` 目录（`form/__tests__/*.test.jsx`），
    脚本为 `pnpm test`（即 `node --import ./scripts/register-loader.mjs --test "src/**/*.test.{js,jsx}"`）。
