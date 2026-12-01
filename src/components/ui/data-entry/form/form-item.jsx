@@ -256,7 +256,10 @@ function PlainItem(props) {
 
     const labelNode =
         label === undefined ? null : (
-            <Label data-slot="form-item-label" className="leading-snug">
+            <Label
+                data-slot="form-item-label"
+                className={cn('leading-snug', layout === 'horizontal' && 'h-9 items-center')}
+            >
                 <RequiredMark
                     required={Boolean(required)}
                     requiredMark={formContext.requiredMark}
@@ -271,7 +274,7 @@ function PlainItem(props) {
         <div className="flex w-full flex-col gap-1" data-slot="form-item-control">
             {content}
             {help !== undefined ? (
-                <div className="text-sm text-(--text-3)">{help}</div>
+                <div className="text-xs text-(--text-3)">{help}</div>
             ) : (
                 errors.length > 0 && <FieldError errors={errors} />
             )}
@@ -280,7 +283,7 @@ function PlainItem(props) {
                     {warnings.join('；')}
                 </div>
             )}
-            {extra !== undefined && <div className="text-sm text-(--text-3)">{extra}</div>}
+            {extra !== undefined && <div className="text-xs text-(--text-3)">{extra}</div>}
         </div>
     );
 
@@ -548,6 +551,7 @@ function FieldItem(props) {
                 data-slot="form-item-label"
                 className={cn(
                     'leading-snug',
+                    effectiveLayout === 'horizontal' && 'h-9 items-center',
                     effectiveLayout === 'horizontal' &&
                         formContext.labelAlign === 'right' &&
                         'justify-end'
@@ -567,7 +571,7 @@ function FieldItem(props) {
         <div className="flex w-full flex-col gap-1" data-slot="form-item-control">
             {injected}
             {help !== undefined ? (
-                <div className="text-sm text-(--text-3)">{help}</div>
+                <div className="text-xs text-(--text-3)">{help}</div>
             ) : (
                 fieldState.invalid && <FieldError errors={[fieldState.error]} />
             )}
@@ -576,7 +580,7 @@ function FieldItem(props) {
                     {warnings.join('；')}
                 </div>
             )}
-            {extra !== undefined && <div className="text-sm text-(--text-3)">{extra}</div>}
+            {extra !== undefined && <div className="text-xs text-(--text-3)">{extra}</div>}
         </div>
     );
 

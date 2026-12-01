@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#f5f7fb" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <title>FE Template</title>
         <!-- 首屏主题脚本：必须在样式之前、且同步执行，否则会先渲染浅色再跳到深色（闪白）。
@@ -17,6 +18,10 @@
                         ((stored === 'system' || !stored) &&
                             window.matchMedia('(prefers-color-scheme: dark)').matches);
                     document.documentElement.classList.toggle('dark', dark);
+                    var meta = document.querySelector('meta[name="theme-color"]');
+                    if (meta) {
+                        meta.setAttribute('content', dark ? '#070b12' : '#f5f7fb');
+                    }
                 } catch (e) {
                     /* 读取失败时保持浅色，不影响渲染 */
                 }

@@ -9,7 +9,7 @@
  */
 
 import { Suspense, lazy } from 'react';
-import { NavLink, Navigate, Route, Routes } from 'react-router';
+import { Link, NavLink, Navigate, Route, Routes } from 'react-router';
 import ThemeToggle from '@/components/common/theme-toggle/index.jsx';
 import { LoadingState } from '@/components/common/loading-state.jsx';
 
@@ -44,32 +44,83 @@ const NAV_ITEMS = [
     { to: `${APP_BASE}/settings`, label: 'Settings' },
 ];
 
+/** 品牌标记：三层叠放的几何形，呼应“控制台/堆栈”的语义。 */
+function BrandMark() {
+    return (
+        <span className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-brand-lo to-brand shadow-[0_2px_8px_rgb(56_96_244/0.35)]">
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4.5 text-white"
+                aria-hidden="true"
+            >
+                <path d="M12 3 21 8l-9 5-9-5 9-5Z" />
+                <path d="m3 13 9 5 9-5" />
+                <path d="m3 18 9 5 9-5" />
+            </svg>
+            {/* 青色小点作为品牌辅助色点缀；白色图标仍压在深蓝上，保证对比度 */}
+            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-viz-accent ring-2 ring-background" />
+        </span>
+    );
+}
+
 /**
  * 渲染顶部导航。
  * @returns {JSX.Element}
  */
 function AppNav() {
     return (
-        <header className="border-b border-line bg-soft">
-            <div className="mx-auto flex w-full max-w-(--container-content) items-center gap-6 px-4 py-3 sm:px-6 lg:px-8">
-                <span className="shrink-0 text-base font-semibold">FE Template</span>
-                <nav className="flex items-center gap-4 overflow-x-auto">
+        <header className="sticky top-0 z-40 border-b border-line bg-background/80 backdrop-blur-xl">
+            <div className="mx-auto flex w-full max-w-(--container-content) flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-y-0 sm:px-6 sm:py-0 lg:px-8">
+                <Link
+                    to={`${APP_BASE}/dashboard`}
+                    className="flex shrink-0 items-center gap-2.5 outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring/60"
+                >
+                    <BrandMark />
+                    <span className="flex items-baseline gap-1.5">
+                        <span className="text-[15px] font-semibold tracking-[-0.01em]">
+                            FE Template
+                        </span>
+                        <span className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] leading-none text-(--text-3)">
+                            v1.0
+                        </span>
+                    </span>
+                </Link>
+
+                {/* 窄屏下导航换到第二行并横向滚动；两侧渐隐提示还有更多项，
+                    滚动条本身隐藏以保持顶栏干净 */}
+                <nav className="order-3 -mx-1 flex w-full [scrollbar-width:none] items-center gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,#000_12px,#000_calc(100%-12px),transparent)] px-1 sm:order-none sm:mx-0 sm:ml-2 sm:w-auto sm:[mask-image:none] sm:px-0 [&::-webkit-scrollbar]:hidden">
                     {NAV_ITEMS.map((item) => (
                         <NavLink
                             key={item.to}
                             to={item.to}
                             className={({ isActive }) =>
                                 isActive
-                                    ? 'shrink-0 text-sm font-medium text-brand-text'
-                                    : 'shrink-0 text-sm text-(--text-2) hover:text-(--text)'
+                                    ? // 选中态用实心品牌底 + 白字：对比最强，远看也能定位当前页。
+                                      // 浅色下 bg-muted 与画布几乎同色，靠背景区分不够。
+                                      'shrink-0 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground shadow-[0_2px_8px_rgb(56_96_244/0.3)]'
+                                    : 'shrink-0 rounded-md px-3 py-1.5 text-sm text-(--text-2) transition-colors hover:bg-muted/60 hover:text-foreground'
                             }
                         >
                             {item.label}
                         </NavLink>
                     ))}
                 </nav>
-                {/* 主题切换靠右，与导航之间用 ml-auto 拉开 */}
-                <ThemeToggle className="ml-auto shrink-0" />
+
+                <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:order-none">
+                    <ThemeToggle />
+                    <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
+                    <span
+                        className="flex size-8 items-center justify-center rounded-full bg-linear-to-br from-brand-lo to-brand text-xs font-semibold text-white"
+                        aria-hidden="true"
+                    >
+                        F
+                    </span>
+                </div>
             </div>
         </header>
     );
@@ -78,8 +129,15 @@ function AppNav() {
 export default function App1() {
     return (
         <div className="flex min-h-screen flex-col">
+            {/* 键盘用户可跳过导航直达内容 */}
+            <a
+                href="#main"
+                className="sr-only rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
+            >
+                跳到主要内容
+            </a>
             <AppNav />
-            <main className="flex-1">
+            <main id="main" className="flex-1">
                 <Suspense fallback={<LoadingState text="页面加载中…" />}>
                     <Routes>
                         <Route index element={<Navigate to={`${APP_BASE}/dashboard`} replace />} />

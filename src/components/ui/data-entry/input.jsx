@@ -20,8 +20,7 @@ import { cn } from 'cn';
  * @returns {JSX.Element}
  */
 const Input = React.forwardRef((props, ref) => {
-    const { className, type = 'text', 'aria-invalid': ariaInvalid, ...rest } = props;
-    const invalid = ariaInvalid === true || ariaInvalid === 'true';
+    const { className, type = 'text', ...rest } = props;
 
     return (
         <InputPrimitive
@@ -30,18 +29,14 @@ const Input = React.forwardRef((props, ref) => {
                 // 文件按钮只留 file:font-medium。preflight 已对 ::file-selector-button 声明
                 // border:0 solid / background-color:#0000 / font:inherit，故 file:border-0、
                 // file:bg-transparent、file:text-sm 都是重复声明（IDE 也会报同属性冲突）。
-                // font-medium 是例外：伪元素继承 input 的字重（400），这条把它提到 500
-                'flex h-10 w-full rounded-md border bg-soft px-3 py-2 text-sm ring-offset-background file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-                // 错误态用 ring-offset-0 让红环紧贴红边框合成一个框：ring-offset-2 会在两者之间
-                // 留出一道底色缝隙，看起来像两个红框。offset 宽度按分支给出，
-                // 不在同一元素上叠加同属性工具类（后者会被 cn 剥离）
-                invalid
-                    ? 'border-destructive focus-visible:ring-destructive focus-visible:ring-offset-0'
-                    : 'border-input focus-visible:ring-ring focus-visible:ring-offset-2',
+                // font-medium 是例外：伪元素继承 input 的字重（400），这条把它提到 500。
+                //
+                // 高度与 Select / Button 统一为 36px(h-9)；聚焦与错误态用 ring + border 同色，
+                // 不再用 ring-offset（偏移会在边框外再留一道底色，看起来像双层框）。
+                'flex h-9 w-full rounded-md border border-input bg-soft px-3 py-1 text-sm transition-[color,box-shadow,border-color] outline-none file:font-medium placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15',
                 className
             )}
             ref={ref}
-            aria-invalid={ariaInvalid}
             {...rest}
         />
     );

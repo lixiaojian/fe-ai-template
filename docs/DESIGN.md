@@ -13,19 +13,24 @@
 
 | 用途           | 亮色      | 暗色      | 工具类                                      |
 | -------------- | --------- | --------- | ------------------------------------------- |
-| 页面底         | `#f4f5f7` | `#101010` | `bg-background`                             |
-| 卡片 / 区块    | `#ffffff` | `#1a1a1a` | `bg-card`                                   |
-| hover / 次级面 | `#eef0f3` | `#242424` | `bg-muted` / `bg-card-hover`                |
-| 输入框         | `#f7f8fa` | `#1f1f1f` | `bg-soft`                                   |
+| 页面底         | `#f5f7fb` | `#070b12` | `bg-background`                             |
+| 卡片 / 区块    | `#ffffff` | `#0d131d` | `bg-card`                                   |
+| hover / 次级面 | `#eef2f8` | `#141c29` | `bg-muted` / `bg-card-hover`                |
+| 输入框         | `#ffffff` | `#0d131d` | `bg-soft`                                   |
 | 主色           | `#3860f4` | `#3860f4` | `bg-primary` / `text-brand`                 |
 | 主色文字       | `#2b4fd8` | `#8aa4ff` | `text-brand-text`                           |
+| 图表辅助色     | `#0891b2` | `#22d3ee` | `text-viz-accent`（仅用于图表第二序列）     |
 | 危险           | `#c62828` | `#e63946` | `bg-destructive` / `text-danger-text`       |
-| 成功           | `#157f45` | `#2ecc71` | `text-success`                              |
-| 警告           | `#996200` | `#f5a623` | `text-warning`                              |
-| 正文           | `#101010` | `#ffffff` | `text-foreground` / `text-(--text)`         |
-| 二级文字       | `#4b5563` | `#b3b3b3` | `text-muted-foreground` / `text-(--text-2)` |
-| 三级文字       | `#5f6773` | `#8b8b8b` | `text-(--text-3)`                           |
-| 边框           | `#e4e6eb` | `#2e2e2e` | `border-line`                               |
+| 成功           | `#157f45` | `#3ddc84` | `text-success`                              |
+| 警告           | `#996200` | `#f5b84d` | `text-warning`                              |
+| 正文           | `#0f141c` | `#e8eef9` | `text-foreground` / `text-(--text)`         |
+| 二级文字       | `#47536a` | `#9aa8bd` | `text-muted-foreground` / `text-(--text-2)` |
+| 三级文字       | `#5b6b80` | `#7f8fa6` | `text-(--text-3)`                           |
+| 分隔线         | `#e5e9f2` | `#1a2432` | `border-line`                               |
+| 输入框边框     | `#d0d7e4` | `#2a3648` | `border-input`                              |
+
+输入框用**白色填充 + 更深一档的边框**，不用浅灰填充：灰底放在白卡片上几乎看不出边界，
+表单会显得没有控件感。
 
 **对比度**：正文文字对三种表面均 ≥ 4.5:1；`text-3` 在 hover 面上约 4.5–4.6，
 属既有的弱化档位，不要继续用它承载关键信息。
@@ -35,7 +40,9 @@
 
 ## Typography
 
-- 字体族：`--font-sans`（系统字体栈，含 PingFang SC / Microsoft YaHei）。
+- 字体族：拉丁用自托管 **Inter Variable**，中文回落到 `PingFang SC` / `Microsoft YaHei`；
+  `--font-mono` 为 **JetBrains Mono Variable**，用于数字、时间戳与代码块。
+  两者按 `unicode-range` 分包，浏览器只下载实际命中的子集。
 - 字号：`text-xs` 12 / `text-sm` 14 / `text-base` 16 / `text-xl` 20 / `text-2xl` 24。
   正文默认 `text-sm`。
 - 字重：正文 400，强调 500，标题 600（`font-semibold`）。
@@ -57,11 +64,15 @@ Tailwind 默认 4px 基准（`gap-1` = 4px）。本模板约定的间距档位�
 
 ## Radius
 
-**圆角全部为 0**（平面直角风格）。`@theme inline` 中已把 `--radius-sm` 至 `--radius-3xl`
-全部固定为 `0px`，因此 `rounded-md` / `rounded-xl` 等类名渲染出来都是直角。
-需要圆角区块时不要绕过这套 token 写 `rounded-[4px]`。
+以 `--radius: 8px` 为基准派生：`sm` 4 / `md` 6 / `lg` 8 / `xl` 12 / `2xl` 14 / `3xl` 20。
 
-例外：`Switch` 的开关轨道、`Avatar` 类圆形元素用 `rounded-full`。
+| 场景                                           | 档位                  |
+| ---------------------------------------------- | --------------------- |
+| 输入控件（Input / Select / Textarea / Button） | `rounded-md`（4px）   |
+| 卡片                                           | `rounded-xl`（10px）  |
+| 弹层（Dialog / Popover）                       | `rounded-2xl`（12px） |
+
+层次靠半径大小与边框区分，不叠加阴影。`Switch` 轨道等圆形元素用 `rounded-full`。
 
 ## Shadow
 
@@ -83,8 +94,8 @@ Tailwind 默认 4px 基准（`gap-1` = 4px）。本模板约定的间距档位�
 
 | 组件             | 视觉规则                                                                    |
 | ---------------- | --------------------------------------------------------------------------- |
-| Button           | 高度 40 / 36（sm）/ 44（lg）；`text-sm font-medium`；禁用态 `opacity-50`    |
-| Input / Textarea | 高 40；背景 `bg-soft`；边框 `border-input`；聚焦时 `ring-3 ring-ring/50`    |
+| Button           | 高度 36 / 32（sm）/ 40（lg）；`text-sm font-medium`；禁用态 `opacity-50`    |
+| Input / Textarea | 高 36；背景 `bg-soft`；边框 `border-input`；聚焦 `ring-3 ring-ring/25`      |
 | Card             | 背景 `bg-card`；`ring-1 ring-foreground/10`；内边距由 `--card-spacing` 控制 |
 | Dialog           | 遮罩 `bg-(--overlay)` + 模糊；内容 `bg-card`，最大高度 `calc(100vh - 8rem)` |
 | Table            | 表头 `h-10`、`text-foreground`；单元格 `px-2`；行高随内容                   |
@@ -92,13 +103,13 @@ Tailwind 默认 4px 基准（`gap-1` = 4px）。本模板约定的间距档位�
 
 ## Interaction
 
-| 状态     | 表现                                                                  |
-| -------- | --------------------------------------------------------------------- |
-| Hover    | 背景切换为 `bg-muted` / `bg-card-hover`，文字提亮一档                 |
-| Focus    | `ring-3 ring-ring/50`（输入类）、`ring-2 ring-ring`（按钮），必须可见 |
-| Active   | 主色按钮压深一档（`bg-brand-lo`）                                     |
-| Disabled | `opacity-50` + `cursor-not-allowed`，不响应 hover                     |
-| Loading  | 按钮保留宽度只换文案（`保存中…`），或图标 `animate-spin`              |
+| 状态     | 表现                                                                     |
+| -------- | ------------------------------------------------------------------------ |
+| Hover    | 背景切换为 `bg-muted` / `bg-card-hover`，文字提亮一档                    |
+| Focus    | `ring-3 ring-ring/25`（输入类）、`ring-2 ring-ring/60`（按钮），必须可见 |
+| Active   | 主色按钮压深一档（`bg-brand-lo`）                                        |
+| Disabled | `opacity-50` + `cursor-not-allowed`，不响应 hover                        |
+| Loading  | 按钮保留宽度只换文案（`保存中…`），或图标 `animate-spin`                 |
 
 ## Motion
 

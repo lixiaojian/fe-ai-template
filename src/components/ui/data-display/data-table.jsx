@@ -16,6 +16,7 @@ import { flexRender, useTable } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/general/button';
+import { Checkbox } from '@/components/ui/data-entry/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
 import { dataTableFeatures } from './data-table-features.js';
 
@@ -98,7 +99,7 @@ function SortIcon({ sorted }) {
 function StateRow({ colSpan, children }) {
     return (
         <TableRow>
-            <TableCell colSpan={colSpan} className="py-12 text-center text-(--text-3)">
+            <TableCell colSpan={colSpan} className="px-4 py-16 text-center text-(--text-3)">
                 {children}
             </TableCell>
         </TableRow>
@@ -120,7 +121,7 @@ function PaginationBar({ table }) {
     return (
         <div
             data-slot="data-table-pagination"
-            className="flex items-center justify-end gap-3 px-1 py-2 text-sm text-(--text-3)"
+            className="flex items-center justify-end gap-3 border-t border-line px-4 py-3 text-sm text-(--text-3)"
         >
             <span>
                 第 {table.state.pagination.pageIndex + 1} / {pageCount} 页
@@ -244,7 +245,13 @@ export function DataTable(props) {
     };
 
     return (
-        <div data-slot="data-table" className={cn('flex flex-col', className)}>
+        <div
+            data-slot="data-table"
+            className={cn(
+                'flex flex-col overflow-hidden rounded-xl bg-card shadow-card ring-1 ring-line',
+                className
+            )}
+        >
             <Table {...rest}>
                 <TableHeader>
                     {headerGroups.map((headerGroup) => (
@@ -258,27 +265,33 @@ export function DataTable(props) {
                                         className={meta.headClassName}
                                         {...meta.headProps}
                                     >
-                                        {header.isPlaceholder ? null : (
-                                            <span
-                                                className={cn(
-                                                    'inline-flex items-center gap-1',
-                                                    canSort && 'cursor-pointer select-none'
-                                                )}
-                                                onClick={
-                                                    canSort
-                                                        ? header.column.getToggleSortingHandler()
-                                                        : undefined
+                                        {header.isPlaceholder ? null : canSort ? (
+                                            // 排序用真实 button：可 Tab 聚焦、可回车/空格触发，
+                                            // span + onClick 只有鼠标能用。
+                                            <button
+                                                type="button"
+                                                onClick={header.column.getToggleSortingHandler()}
+                                                aria-sort={
+                                                    header.column.getIsSorted() === 'asc'
+                                                        ? 'ascending'
+                                                        : header.column.getIsSorted() === 'desc'
+                                                          ? 'descending'
+                                                          : 'none'
                                                 }
+                                                className="inline-flex cursor-pointer items-center gap-1 rounded-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/60"
                                             >
                                                 {flexRender(
                                                     header.column.columnDef.header,
                                                     header.getContext()
                                                 )}
-                                                {canSort ? (
-                                                    <SortIcon
-                                                        sorted={header.column.getIsSorted()}
-                                                    />
-                                                ) : null}
+                                                <SortIcon sorted={header.column.getIsSorted()} />
+                                            </button>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1">
+                                                {flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext()
+                                                )}
                                             </span>
                                         )}
                                     </TableHead>
@@ -334,19 +347,17 @@ function buildSelectionColumn() {
         id: '__select__',
         size: 32,
         header: ({ table }) => (
-            <input
-                type="checkbox"
+            <Checkbox
                 aria-label="全选当前页"
                 checked={table.getIsAllPageRowsSelected()}
-                onChange={table.getToggleAllPageRowsSelectedHandler()}
+                onCheckedChange={table.getToggleAllPageRowsSelectedHandler()}
             />
         ),
         cell: ({ row }) => (
-            <input
-                type="checkbox"
+            <Checkbox
                 aria-label="选择该行"
                 checked={row.getIsSelected()}
-                onChange={row.getToggleSelectedHandler()}
+                onCheckedChange={row.getToggleSelectedHandler()}
             />
         ),
         enableSorting: false,

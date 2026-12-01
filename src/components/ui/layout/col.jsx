@@ -119,12 +119,20 @@ function Col(props) {
         delete rest[key];
     }
     const offsetStyle = colStyle(props);
+    // 水平间距由 Row 通过 --row-gutter-x 下发，列左右各承担一半；
+    // 不在 Row 内时该变量未定义，fallback 为 0，不影响独立使用。
+    const gutterStyle = {
+        paddingLeft: 'calc(var(--row-gutter-x, 0px) / 2)',
+        paddingRight: 'calc(var(--row-gutter-x, 0px) / 2)',
+    };
 
     return (
         <div
             data-slot="col"
-            className={cn(colClassName(props), className)}
-            style={offsetStyle ? { ...offsetStyle, ...style } : style}
+            // min-w-0：grid 子项默认 min-width:auto，内含输入框等有固有宽度的控件时
+            // 会撑破轨道，窄屏下表现为控件溢出卡片。显式允许收缩。
+            className={cn('min-w-0', colClassName(props), className)}
+            style={{ ...gutterStyle, ...offsetStyle, ...style }}
             {...rest}
         />
     );

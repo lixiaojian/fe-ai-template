@@ -66,6 +66,11 @@ function apply(theme) {
         return;
     }
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    // 同步移动端浏览器地址栏配色，与页面画布保持一致
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+        meta.setAttribute('content', theme === 'dark' ? '#070b12' : '#f5f7fb');
+    }
 }
 
 /** 通知所有订阅者重新读取快照。 */

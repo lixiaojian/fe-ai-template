@@ -51,6 +51,22 @@ function normalizeGutter(gutter) {
 function Row(props) {
     const { gutter = 0, justify, align, wrap = true, className, style, ...rest } = props;
     const [horizontalGap, verticalGap] = normalizeGutter(gutter);
+    const halfGap = horizontalGap / 2;
+
+    // 水平间距不能给网格设 column-gap：24 列有 23 道间隙，16px 就是 368px，
+    // 窄屏（如 390px）下间隙本身就会撑破容器，把列宽压成 0、内容溢出。
+    // 改用 antd 的做法：行左右负外边距抵消，列左右内边距各半档。
+    // 列通过继承 --row-gutter-x 读取间距，未在 Row 内使用时为 0。
+    const gutterStyle =
+        horizontalGap || verticalGap
+            ? {
+                  '--row-gutter-x': `${horizontalGap}px`,
+                  marginLeft: -halfGap,
+                  marginRight: -halfGap,
+                  rowGap: verticalGap,
+                  ...style,
+              }
+            : style;
 
     return (
         <div
@@ -62,11 +78,7 @@ function Row(props) {
                 align ? ALIGN_CLASS[align] : undefined,
                 className
             )}
-            style={
-                horizontalGap || verticalGap
-                    ? { columnGap: horizontalGap, rowGap: verticalGap, ...style }
-                    : style
-            }
+            style={gutterStyle}
             {...rest}
         />
     );

@@ -23,8 +23,12 @@ export function PageHeader({ className, title, description, actions, ...props })
             {...props}
         >
             <div className="min-w-0">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
-                {description ? <p className="mt-1 text-sm text-(--text-3)">{description}</p> : null}
+                <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.02em] text-balance text-foreground">
+                    {title}
+                </h1>
+                {description ? (
+                    <p className="mt-1.5 max-w-2xl text-sm text-(--text-2)">{description}</p>
+                ) : null}
             </div>
             {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
         </div>

@@ -12,15 +12,15 @@ import {
     Bar,
     BarChart,
     CartesianGrid,
+    LabelList,
     ResponsiveContainer,
     Tooltip as ChartTooltip,
     XAxis,
     YAxis,
 } from 'recharts';
-import { Activity, ArrowUpRight, Users, Wallet, Zap } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowUpRight, Users, Wallet, Zap } from 'lucide-react';
 import { format, subDays } from 'date-fns';
 import {
-    Badge,
     Button,
     Card,
     CardAction,
@@ -62,12 +62,47 @@ const ACTIVITIES = [
     { id: 4, user: '张三', action: '关闭了 2 个告警工单', time: '3 小时前' },
 ];
 
-/** 统计卡片配置。 */
+/**
+ * 统计卡片配置。
+ * spark 是用于右下角迷你趋势线的固定序列，不随主题变化。
+ */
 const STATS = [
-    { key: 'users', label: '活跃用户', value: '1,284', delta: '+12.4%', icon: Users },
-    { key: 'revenue', label: '本月支出', value: '¥ 86,320', delta: '+3.1%', icon: Wallet },
-    { key: 'requests', label: '接口调用', value: '2.4M', delta: '+18.7%', icon: Zap },
-    { key: 'uptime', label: '可用性', value: '99.97%', delta: '-0.01%', icon: Activity },
+    {
+        key: 'users',
+        label: '活跃用户',
+        value: '1,284',
+        delta: '+12.4%',
+        trend: 'up',
+        icon: Users,
+        spark: [42, 45, 43, 51, 49, 58, 62, 66],
+    },
+    {
+        key: 'revenue',
+        label: '本月支出',
+        value: '¥86,320',
+        delta: '+3.1%',
+        trend: 'up',
+        icon: Wallet,
+        spark: [30, 34, 32, 36, 35, 38, 37, 41],
+    },
+    {
+        key: 'requests',
+        label: '接口调用',
+        value: '2.4M',
+        delta: '+18.7%',
+        trend: 'up',
+        icon: Zap,
+        spark: [20, 26, 24, 33, 38, 36, 44, 52],
+    },
+    {
+        key: 'uptime',
+        label: '可用性',
+        value: '99.97%',
+        delta: '-0.01%',
+        trend: 'down',
+        icon: Activity,
+        spark: [60, 62, 61, 64, 63, 62, 61, 60],
+    },
 ];
 
 /**
@@ -75,28 +110,117 @@ const STATS = [
  * CSS 变量在 JS 里需要通过 getComputedStyle 读取；theme 作为参数只为建立依赖关系，
  * 保证切换主题后重新取色，否则图表会停留在首次渲染时的那套颜色。
  * @param {('light'|'dark')} theme - 当前生效主题。
- * @returns {{brand: string, line: string, text3: string, surface: string}}
+ * @returns {{brand: string, accent: string, line: string, text3: string, surface: string, muted: string}}
  */
 function useChartPalette(theme) {
     return useMemo(() => {
-        // CSS 变量读不到时（如 SSR 或样式尚未注入）按主题给一组兜底色值，
-        // 因此 theme 在函数体内是真实使用的，而不是仅用来触发重算。
         const fallback =
             theme === 'dark'
-                ? { brand: '#3860f4', line: '#2e2e2e', text3: '#8b8b8b', surface: '#1a1a1a' }
-                : { brand: '#3860f4', line: '#e4e6eb', text3: '#5f6773', surface: '#ffffff' };
+                ? {
+                      brand: '#3860f4',
+                      accent: '#22d3ee',
+                      line: '#1a2432',
+                      text3: '#7f8fa6',
+                      surface: '#0d131d',
+                      muted: '#141c29',
+                  }
+                : {
+                      brand: '#3860f4',
+                      accent: '#0891b2',
+                      line: '#e5e9f2',
+                      text3: '#5b6b80',
+                      surface: '#ffffff',
+                      muted: '#eef2f8',
+                  };
 
         if (typeof window === 'undefined') {
             return fallback;
         }
         const styles = getComputedStyle(document.documentElement);
+        const read = (name, fallbackValue) => styles.getPropertyValue(name).trim() || fallbackValue;
         return {
-            brand: styles.getPropertyValue('--c-brand').trim() || fallback.brand,
-            line: styles.getPropertyValue('--c-line').trim() || fallback.line,
-            text3: styles.getPropertyValue('--c-fg-3').trim() || fallback.text3,
-            surface: styles.getPropertyValue('--c-surface').trim() || fallback.surface,
+            brand: read('--c-brand', fallback.brand),
+            accent: read('--c-accent', fallback.accent),
+            line: read('--c-line', fallback.line),
+            text3: read('--c-fg-3', fallback.text3),
+            surface: read('--c-surface', fallback.surface),
+            muted: read('--c-surface-2', fallback.muted),
         };
     }, [theme]);
+}
+
+/**
+ * 迷你趋势线。
+ * @param {Object} props - 组件属性。
+ * @param {number[]} props.data - 数值序列。
+ * @param {boolean} props.positive - 是否为上升趋势（决定颜色）。
+ * @param {string} props.id - 渐变 id 前缀，同一页面内需唯一。
+ * @returns {JSX.Element}
+ */
+function Sparkline({ data, positive, id }) {
+    const width = 76;
+    const height = 30;
+    const pad = 2;
+    const min = Math.min(...data);
+    const max = Math.max(...data);
+    const span = max - min || 1;
+
+    const points = data.map((value, index) => {
+        const x = pad + (index * (width - pad * 2)) / (data.length - 1);
+        const y = height - pad - ((value - min) / span) * (height - pad * 2);
+        return [x, y];
+    });
+    const line = points
+        .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`)
+        .join(' ');
+    const area = `${line} L${width - pad},${height} L${pad},${height} Z`;
+    const color = positive ? 'var(--success)' : 'var(--danger-text)';
+
+    return (
+        <svg
+            width={width}
+            height={height}
+            viewBox={`0 0 ${width} ${height}`}
+            className="shrink-0"
+            aria-hidden="true"
+        >
+            <defs>
+                <linearGradient id={`spark-${id}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+                    <stop offset="100%" stopColor={color} stopOpacity="0" />
+                </linearGradient>
+            </defs>
+            <path d={area} fill={`url(#spark-${id})`} />
+            <path
+                d={line}
+                fill="none"
+                stroke={color}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+/**
+ * 图例圆点。
+ * @param {Object} props - 组件属性。
+ * @param {string} props.color - 颜色。
+ * @param {string} props.children - 文案。
+ * @returns {JSX.Element}
+ */
+function LegendItem({ color, children }) {
+    return (
+        <span className="inline-flex items-center gap-1.5 text-xs text-(--text-2)">
+            <span
+                className="size-2 rounded-full"
+                style={{ background: color }}
+                aria-hidden="true"
+            />
+            {children}
+        </span>
+    );
 }
 
 /**
@@ -106,6 +230,15 @@ function useChartPalette(theme) {
 export default function Dashboard() {
     const { theme } = useTheme();
     const palette = useChartPalette(theme);
+
+    const tooltipStyle = {
+        background: palette.surface,
+        border: `1px solid ${palette.line}`,
+        borderRadius: 8,
+        fontSize: 12,
+        boxShadow: '0 8px 24px rgb(15 23 42 / 0.12)',
+        padding: '8px 10px',
+    };
 
     return (
         <PageContainer>
@@ -120,26 +253,61 @@ export default function Dashboard() {
             />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {STATS.map((stat) => (
-                    <Card key={stat.key}>
-                        {/* CardHeader 是 grid，图标走 CardAction 才会落到右上角 */}
-                        <CardHeader>
-                            <CardDescription>{stat.label}</CardDescription>
-                            <CardAction>
-                                <stat.icon className="size-4 text-(--text-3)" aria-hidden="true" />
-                            </CardAction>
-                        </CardHeader>
-                        <CardContent className="flex items-baseline gap-2">
-                            <span className="text-2xl font-semibold tracking-tight">
-                                {stat.value}
-                            </span>
-                            <Badge variant="secondary" className="gap-0.5">
-                                <ArrowUpRight className="size-3" aria-hidden="true" />
-                                {stat.delta}
-                            </Badge>
-                        </CardContent>
-                    </Card>
-                ))}
+                {STATS.map((stat) => {
+                    const positive = stat.trend === 'up';
+                    return (
+                        <Card key={stat.key} className="transition-shadow hover:ring-line-2">
+                            {/* CardHeader 是 grid，图标走 CardAction 才会落到右上角 */}
+                            <CardHeader>
+                                <CardDescription className="text-[13px] font-medium text-(--text-2)">
+                                    {stat.label}
+                                </CardDescription>
+                                <CardAction>
+                                    <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-(--text-3)">
+                                        <stat.icon className="size-4" aria-hidden="true" />
+                                    </span>
+                                </CardAction>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="flex items-end justify-between gap-3">
+                                    <div className="flex flex-col gap-2">
+                                        <span className="text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
+                                            {stat.value}
+                                        </span>
+                                        <span className="flex items-center gap-1 text-xs">
+                                            {positive ? (
+                                                <ArrowUpRight
+                                                    className="size-3.5 text-success"
+                                                    aria-hidden="true"
+                                                />
+                                            ) : (
+                                                <ArrowDownRight
+                                                    className="size-3.5 text-danger-text"
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                            <span
+                                                className={
+                                                    positive
+                                                        ? 'font-medium text-success tabular-nums'
+                                                        : 'font-medium text-danger-text tabular-nums'
+                                                }
+                                            >
+                                                {stat.delta}
+                                            </span>
+                                            <span className="text-(--text-3)">较上月</span>
+                                        </span>
+                                    </div>
+                                    <Sparkline
+                                        data={stat.spark}
+                                        positive={positive}
+                                        id={stat.key}
+                                    />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    );
+                })}
             </div>
 
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
@@ -147,16 +315,22 @@ export default function Dashboard() {
                     <CardHeader>
                         <CardTitle>访问趋势</CardTitle>
                         <CardDescription>近 14 天的访问量与下单量</CardDescription>
+                        <CardAction>
+                            <div className="flex items-center gap-3">
+                                <LegendItem color={palette.brand}>访问量</LegendItem>
+                                <LegendItem color={palette.accent}>下单量</LegendItem>
+                            </div>
+                        </CardAction>
                     </CardHeader>
                     <CardContent className="h-72">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={TREND_DATA}>
+                            <AreaChart data={TREND_DATA} margin={{ top: 8, right: 8, left: 0 }}>
                                 <defs>
                                     <linearGradient id="visits" x1="0" y1="0" x2="0" y2="1">
                                         <stop
                                             offset="0%"
                                             stopColor={palette.brand}
-                                            stopOpacity={0.4}
+                                            stopOpacity={0.32}
                                         />
                                         <stop
                                             offset="100%"
@@ -164,13 +338,30 @@ export default function Dashboard() {
                                             stopOpacity={0}
                                         />
                                     </linearGradient>
+                                    <linearGradient id="orders" x1="0" y1="0" x2="0" y2="1">
+                                        <stop
+                                            offset="0%"
+                                            stopColor={palette.accent}
+                                            stopOpacity={0.22}
+                                        />
+                                        <stop
+                                            offset="100%"
+                                            stopColor={palette.accent}
+                                            stopOpacity={0}
+                                        />
+                                    </linearGradient>
                                 </defs>
-                                <CartesianGrid stroke={palette.line} strokeDasharray="3 3" />
+                                <CartesianGrid
+                                    vertical={false}
+                                    stroke={palette.line}
+                                    strokeDasharray="4 4"
+                                />
                                 <XAxis
                                     dataKey="date"
                                     stroke={palette.text3}
                                     tickLine={false}
                                     axisLine={false}
+                                    tickMargin={8}
                                     fontSize={12}
                                 />
                                 <YAxis
@@ -178,15 +369,12 @@ export default function Dashboard() {
                                     tickLine={false}
                                     axisLine={false}
                                     fontSize={12}
-                                    width={32}
+                                    width={36}
                                 />
                                 <ChartTooltip
-                                    contentStyle={{
-                                        background: palette.surface,
-                                        border: `1px solid ${palette.line}`,
-                                        borderRadius: 0,
-                                        fontSize: 12,
-                                    }}
+                                    cursor={{ stroke: palette.line, strokeWidth: 1 }}
+                                    contentStyle={tooltipStyle}
+                                    labelStyle={{ color: palette.text3, marginBottom: 4 }}
                                 />
                                 <Area
                                     type="monotone"
@@ -195,6 +383,16 @@ export default function Dashboard() {
                                     stroke={palette.brand}
                                     strokeWidth={2}
                                     fill="url(#visits)"
+                                    activeDot={{ r: 4, strokeWidth: 0 }}
+                                />
+                                <Area
+                                    type="monotone"
+                                    dataKey="orders"
+                                    name="下单量"
+                                    stroke={palette.accent}
+                                    strokeWidth={2}
+                                    fill="url(#orders)"
+                                    activeDot={{ r: 4, strokeWidth: 0 }}
                                 />
                             </AreaChart>
                         </ResponsiveContainer>
@@ -208,30 +406,50 @@ export default function Dashboard() {
                     </CardHeader>
                     <CardContent className="h-72">
                         <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={CHANNEL_DATA} layout="vertical">
-                                <CartesianGrid stroke={palette.line} strokeDasharray="3 3" />
-                                <XAxis type="number" stroke={palette.text3} fontSize={12} />
+                            <BarChart
+                                data={CHANNEL_DATA}
+                                layout="vertical"
+                                margin={{ top: 4, right: 40, left: 0 }}
+                            >
+                                <CartesianGrid
+                                    horizontal={false}
+                                    stroke={palette.line}
+                                    strokeDasharray="4 4"
+                                />
+                                <XAxis
+                                    type="number"
+                                    stroke={palette.text3}
+                                    tickLine={false}
+                                    axisLine={false}
+                                    fontSize={12}
+                                />
                                 <YAxis
                                     type="category"
                                     dataKey="channel"
                                     stroke={palette.text3}
+                                    tickLine={false}
+                                    axisLine={false}
                                     fontSize={12}
                                     width={72}
                                 />
                                 <ChartTooltip
-                                    contentStyle={{
-                                        background: palette.surface,
-                                        border: `1px solid ${palette.line}`,
-                                        borderRadius: 0,
-                                        fontSize: 12,
-                                    }}
+                                    cursor={{ fill: palette.muted }}
+                                    contentStyle={tooltipStyle}
                                 />
                                 <Bar
                                     dataKey="value"
                                     name="访问量"
                                     fill={palette.brand}
-                                    radius={0}
-                                />
+                                    radius={[0, 6, 6, 0]}
+                                    barSize={18}
+                                >
+                                    <LabelList
+                                        dataKey="value"
+                                        position="right"
+                                        fill={palette.text3}
+                                        fontSize={12}
+                                    />
+                                </Bar>
                             </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
@@ -248,12 +466,18 @@ export default function Dashboard() {
                         {ACTIVITIES.map((item, index) => (
                             <li key={item.id}>
                                 {index > 0 ? <Separator /> : null}
-                                <div className="flex items-center justify-between gap-4 py-3">
-                                    <span className="text-sm">
+                                <div className="flex items-center gap-3 py-3">
+                                    <span
+                                        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-(--text-2)"
+                                        aria-hidden="true"
+                                    >
+                                        {item.user.slice(0, 1)}
+                                    </span>
+                                    <span className="min-w-0 flex-1 text-sm">
                                         <span className="font-medium">{item.user}</span>
                                         <span className="text-(--text-2)"> {item.action}</span>
                                     </span>
-                                    <span className="shrink-0 text-xs text-(--text-3)">
+                                    <span className="shrink-0 font-mono text-[11px] text-(--text-3)">
                                         {item.time}
                                     </span>
                                 </div>

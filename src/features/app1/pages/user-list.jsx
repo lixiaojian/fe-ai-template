@@ -17,6 +17,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui';
+import { PageContainer } from '@/components/layout/page-container.jsx';
+import { PageHeader } from '@/components/layout/page-header.jsx';
+import { SearchForm } from '@/components/common/search-form.jsx';
 import { useUsers } from '../hooks/use-users.js';
 import {
     ALL_VALUE,
@@ -107,7 +110,12 @@ export default function UserList() {
                     <Badge variant={value ? 'default' : 'outline'}>{value ? '启用' : '停用'}</Badge>
                 ),
             },
-            { key: 'createdAt', title: '创建时间', sortable: true },
+            {
+                key: 'createdAt',
+                title: '创建时间',
+                sortable: true,
+                className: 'font-mono text-[13px] tabular-nums',
+            },
             {
                 key: 'action',
                 title: '操作',
@@ -123,22 +131,20 @@ export default function UserList() {
     );
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-8">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold">用户列表</h1>
-                    <p className="mt-1 text-sm text-(--text-3)">
-                        演示 DataTable + 新增弹窗（Dialog + Form）+ 详情抽屉（Drawer）的组合用法。
-                    </p>
-                </div>
-                <Button onClick={handleOpenCreate} data-testid="open-create">
-                    新增用户
-                </Button>
-            </div>
+        <PageContainer>
+            <PageHeader
+                title="用户列表"
+                description="DataTable + 新增弹窗（Dialog + Form）+ 详情抽屉（Drawer）的组合用法。"
+                actions={
+                    <Button onClick={handleOpenCreate} data-testid="open-create">
+                        新增用户
+                    </Button>
+                }
+            />
 
-            <div className="flex flex-wrap items-end gap-3">
+            <SearchForm onSearch={handleSearch} onReset={handleReset} loading={loading}>
                 <div className="flex w-full flex-col gap-1.5 sm:w-64">
-                    <label htmlFor="user-keyword" className="text-sm text-(--text-2)">
+                    <label htmlFor="user-keyword" className="text-sm font-medium text-(--text-2)">
                         关键字
                     </label>
                     <Input
@@ -151,7 +157,10 @@ export default function UserList() {
                 </div>
 
                 <div className="flex w-full flex-col gap-1.5 sm:w-40">
-                    <label htmlFor="user-department" className="text-sm text-(--text-2)">
+                    <label
+                        htmlFor="user-department"
+                        className="text-sm font-medium text-(--text-2)"
+                    >
                         部门
                     </label>
                     {/* items 让 SelectValue 能按 value 找到对应文案，否则触发器上显示的是原始值 */}
@@ -176,7 +185,7 @@ export default function UserList() {
                 </div>
 
                 <div className="flex w-full flex-col gap-1.5 sm:w-40">
-                    <label htmlFor="user-status" className="text-sm text-(--text-2)">
+                    <label htmlFor="user-status" className="text-sm font-medium text-(--text-2)">
                         状态
                     </label>
                     <Select
@@ -196,16 +205,7 @@ export default function UserList() {
                         </SelectContent>
                     </Select>
                 </div>
-
-                <div className="flex gap-2">
-                    <Button onClick={handleSearch} data-testid="search">
-                        搜索
-                    </Button>
-                    <Button variant="outline" onClick={handleReset} data-testid="reset-filter">
-                        重置
-                    </Button>
-                </div>
-            </div>
+            </SearchForm>
 
             <DataTable
                 dataSource={users}
@@ -226,6 +226,6 @@ export default function UserList() {
                 userId={detailId}
                 onOpenChange={handleDetailOpenChange}
             />
-        </div>
+        </PageContainer>
     );
 }

@@ -90,10 +90,16 @@ export default function ComponentsShowcase() {
                     <Button variant="link">链接按钮</Button>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button size="lg">大</Button>
-                    <Button>中</Button>
-                    <Button size="sm">小</Button>
-                    <Button disabled>禁用</Button>
+                    <Button size="lg" variant="outline">
+                        大
+                    </Button>
+                    <Button variant="outline">中</Button>
+                    <Button size="sm" variant="outline">
+                        小
+                    </Button>
+                    <Button variant="outline" disabled>
+                        禁用
+                    </Button>
                 </div>
             </Section>
 

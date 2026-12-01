@@ -14,16 +14,17 @@
 :root {
     color-scheme: light;
 
-    /* 页面与表面 */
-    --c-bg: #f4f5f7; /* 页面底 */
+    /* 页面与表面。输入框用白色 + 明确边框，而不是浅灰填充——
+       灰底在白色卡片上几乎看不出边界，表单会显得“没有控件”。 */
+    --c-bg: #f5f7fb; /* 页面底 */
     --c-surface: #ffffff; /* 卡片/区块 */
-    --c-surface-2: #eef0f3; /* hover / 次级面 */
-    --c-surface-3: #f7f8fa; /* 输入框 */
+    --c-surface-2: #eef2f8; /* hover / 次级面 */
+    --c-surface-3: #ffffff; /* 输入框 */
 
-    /* 文字：fg 在三种表面上 19.03 / 17.44 / 16.67:1 */
-    --c-fg: #101010;
-    --c-fg-2: #4b5563; /* 二级文字：6.93 ~ 7.56:1 */
-    --c-fg-3: #5f6773; /* 三级文字：5.24 ~ 5.72:1 */
+    /* 文字：fg 在三种表面上均 > 16:1 */
+    --c-fg: #0f141c;
+    --c-fg-2: #47536a; /* 二级文字：6.9 ~ 7.7:1 */
+    --c-fg-3: #5b6b80; /* 三级文字：4.6 ~ 5.1:1 */
 
     /* 品牌色：白字压在 brand 上 5.06:1 */
     --c-brand: #3860f4;
@@ -38,28 +39,30 @@
     --c-success: #157f45; /* 4.43 ~ 5.06:1 */
     --c-warning: #996200; /* 4.48 ~ 5.12:1 */
 
-    /* 边界：与深色档位（1.28 / 1.60）对齐 */
-    --c-line: #e4e6eb;
-    --c-line-2: #c4c9d2;
+    /* 边界：line 用于卡片与分隔，line-2 用于输入控件边框（需要更清楚） */
+    --c-line: #e5e9f2;
+    --c-line-2: #d0d7e4;
 
     /* 弹层遮罩与阴影：dialog 用较重的 --overlay，drawer 用较轻的 --overlay-soft */
     --overlay: rgb(0 0 0 / 0.45);
     --overlay-soft: rgb(0 0 0 / 0.2);
     --shadow-pop: 0 4px 12px rgb(0 0 0 / 0.12);
+    /* 卡片层级阴影：两层极淡投影，靠它把白卡片从浅灰画布上分离出来 */
+    --c-elev-1: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
 }
 
 /* ===== 深色原始色板 ===== */
 .dark {
     color-scheme: dark;
 
-    --c-bg: #101010;
-    --c-surface: #1a1a1a;
-    --c-surface-2: #242424;
-    --c-surface-3: #1f1f1f;
+    --c-bg: #070b12;
+    --c-surface: #0d131d;
+    --c-surface-2: #141c29;
+    --c-surface-3: #0d131d;
 
-    --c-fg: #ffffff;
-    --c-fg-2: #b3b3b3;
-    --c-fg-3: #8b8b8b;
+    --c-fg: #e8eef9;
+    --c-fg-2: #9aa8bd;
+    --c-fg-3: #7f8fa6;
 
     --c-brand: #3860f4;
     --c-brand-hi: #5177f6;
@@ -67,27 +70,34 @@
     --c-brand-text: #8aa4ff;
 
     --c-danger: #e63946;
-    --c-danger-text: #f2565f;
+    --c-danger-text: #ff6b78;
     --c-danger-text-light: #c62828;
-    --c-success: #2ecc71;
-    --c-warning: #f5a623;
+    --c-success: #3ddc84;
+    --c-warning: #f5b84d;
+    --c-accent: #22d3ee;
 
-    --c-line: #2e2e2e;
-    --c-line-2: #3d3d3d;
+    --c-line: #1a2432;
+    --c-line-2: #2a3648;
 
     --overlay: rgb(0 0 0 / 0.7);
     --overlay-soft: rgb(0 0 0 / 0.1);
     --shadow-pop: 0 4px 12px rgb(0 0 0 / 0.4);
+    /* 深色下投影不可见，改用极淡的内高光勾出卡片上边缘 */
+    --c-elev-1: 0 1px 0 rgb(255 255 255 / 0.04) inset;
 }
 
 /* ===== 两主题共用的映射层（只写一次）===== */
 :root {
     --c-white: #ffffff;
 
-    /* 字体 */
+    /* 字体：拉丁字符用 Inter（自托管），中文回落到系统字体。
+       mono 用于数字、代码与时间戳，强化控制台的数据感。 */
     --font-sans:
-        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Roboto,
-        sans-serif;
+        'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+        'Microsoft YaHei', Roboto, sans-serif;
+    --font-mono:
+        'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        'Liberation Mono', monospace;
 
     /* zone token（业务代码使用） */
     --bg-deep: var(--c-bg);
@@ -103,6 +113,7 @@
     --danger-text-light: var(--c-danger-text-light);
     --success: var(--c-success);
     --warning: var(--c-warning);
+    --viz-accent: var(--c-accent);
     --text: var(--c-fg);
     --text-2: var(--c-fg-2);
     --text-3: var(--c-fg-3);
@@ -127,7 +138,10 @@
     --destructive: var(--c-danger);
     --destructive-foreground: var(--c-white);
     --border: var(--c-line);
-    --input: var(--c-line);
+    /* 输入控件边框比分隔线深一档，否则白色输入框在白卡片上看不出边界 */
+    --input: var(--c-line-2);
     --ring: var(--c-brand);
-    --radius: 0px;
+    --radius: 8px;
+    /* 卡片层级阴影，取值随主题（见原始色板 --c-elev-1） */
+    --elev-1: var(--c-elev-1);
 }

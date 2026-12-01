@@ -55,20 +55,23 @@
     --color-card-hover: var(--bg-card-hover);
     --color-line: var(--line);
     --color-line-2: var(--line-2);
+    /* 图表第二序列的辅助色（青），只用于数据可视化 */
+    --color-viz-accent: var(--viz-accent);
+    /* 卡片阴影：生成 shadow-card */
+    --shadow-card: var(--elev-1);
 
     /* 内容容器宽度：各区块共用同一个 max-w-content，保证左右边缘对齐，
        调宽度只需改这一处。当前模板无消费者，供业务页按需使用。 */
     --container-content: 1400px;
 
-    /* --radius 为 0，calc(0px - 4px) 会产出负值（无效 CSS），故各档全部固定为 0。
-       必须覆盖 sm/md/lg/xl/2xl/3xl 六档：只写前四档时 2xl/3xl 会保留 Tailwind
-       默认的 1rem，dialog.jsx 的 rounded-2xl 会渲染出 16px 圆角。 */
-    --radius-sm: 0px;
-    --radius-md: 0px;
-    --radius-lg: 0px;
-    --radius-xl: 0px;
-    --radius-2xl: 0px;
-    --radius-3xl: 0px;
+    /* 圆角以 --radius(6px) 为基准派生：sm 2 / md 4 / lg 6 / xl 10 / 2xl 12 / 3xl 18。
+       卡片用 xl、弹层用 2xl、控件统一用 md（4px），层次靠半径大小区分而非阴影。 */
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 6px);
+    --radius-3xl: calc(var(--radius) + 12px);
 }
 
 @layer base {
@@ -78,6 +81,50 @@
     body {
         background-color: var(--background);
         color: var(--foreground);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+    /* 数字默认等宽，表格与指标不会因位数变化而跳动 */
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+    /* 深色模式顶部一层极淡的径向光，给纯色画布一点纵深；不参与交互 */
+    .dark body::before {
+        content: '';
+        position: fixed;
+        inset: 0 0 auto;
+        height: 420px;
+        pointer-events: none;
+        background: radial-gradient(
+            60% 100% at 50% 0%,
+            rgb(56 96 244 / 0.12) 0%,
+            rgb(56 96 244 / 0) 70%
+        );
+        z-index: 0;
+    }
+    #root {
+        position: relative;
+        z-index: 1;
+    }
+    /* 触屏点击不等待双击缩放判定，交互反馈更即时 */
+    :where(a, button, [role='button'], input, select, textarea) {
+        touch-action: manipulation;
+    }
+    /* 吸顶导航高 64px：锚点与聚焦元素滚动时留出头部高度，避免被遮住 */
+    :where([id], a, button, input, select, textarea, [tabindex]) {
+        scroll-margin-top: 5rem;
+    }
+    /* 尊重系统「减弱动态效果」：过渡与动画退化为即时变化 */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
     /* 原生时间控件（input[type='time']）在暗色主题下的适配：
        让浏览器按暗色渲染时钟图标与弹出的时间选择面板，与页面风格一致 */

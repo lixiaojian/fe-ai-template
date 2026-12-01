@@ -80,7 +80,12 @@ export default function DataTableDemo() {
                     </Badge>
                 ),
             },
-            { key: 'cpu', title: 'CPU 使用率', sortable: true },
+            {
+                key: 'cpu',
+                title: 'CPU 使用率',
+                sortable: true,
+                className: 'font-mono text-[13px] tabular-nums',
+            },
             { key: 'owner', title: '负责人' },
             {
                 key: 'action',
