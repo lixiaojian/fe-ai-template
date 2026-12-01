@@ -9,6 +9,10 @@ export default defineConfig({
     plugins: [react(), tailwindcss()],
     // Vite 8 的 configLoader: 'native' 不支持 __dirname，改用 import.meta.dirname
     root: path.resolve(import.meta.dirname, 'src'),
+    // cacheDir 默认是相对 root 的 node_modules/.vite。root 指向 src/ 时，
+    // Vite 与 Vitest 的缓存会落到 src/node_modules/.vite，凭空多出一个依赖目录。
+    // 显式指回仓库根，与常见的单 node_modules 布局保持一致。
+    cacheDir: path.resolve(import.meta.dirname, 'node_modules/.vite'),
     // Vite 的 envDir 默认等于 root（即 src/），会让仓库根的 .env 被静默忽略。
     // 这里显式指回项目根，使 .env / .env.production / .env.preproduction 按惯例生效。
     envDir: import.meta.dirname,
