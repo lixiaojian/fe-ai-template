@@ -19,7 +19,6 @@ export default [
             // 第三方 Skills：上游自带脚本，按上游风格维护，不纳入本仓库 lint
             '.agents/skills',
             '.claude/skills',
-            '.opencode',
         ],
     },
     js.configs.recommended,
