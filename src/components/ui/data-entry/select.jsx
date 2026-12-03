@@ -85,7 +85,10 @@ function SelectTrigger({ className, size = 'default', children, ...props }) {
  * @param {number} [props.sideOffset=4] - 弹出偏移。
  * @param {('start'|'center'|'end')} [props.align='center'] - 对齐方式。
  * @param {number} [props.alignOffset=0] - 对齐偏移。
- * @param {boolean} [props.alignItemWithTrigger=true] - 是否与触发器对齐。
+ * @param {boolean} [props.alignItemWithTrigger=false] - 是否把选中项对齐到触发器上。
+ *   开启后弹层高度依赖选中项在列表中的位置，选中靠后选项时弹层需向上溢出触发器，
+ *   在 Dialog 等受限容器内会跑到容器外（表现为「错位」）；默认关闭，改用触发器下方
+ *   常规展开、空间不足时自动翻转到上方、超长时限高滚动。需要该视觉效果时可显式传 true。
  * @returns {JSX.Element}
  */
 function SelectContent({
@@ -96,7 +99,7 @@ function SelectContent({
     sideOffset = 4,
     align = 'center',
     alignOffset = 0,
-    alignItemWithTrigger = true,
+    alignItemWithTrigger = false,
     ...props
 }) {
     return (
